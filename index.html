@@ -647,6 +647,23 @@
       });
     }
 
+    // Función auxiliar para formatear fecha y día de la semana sin desfases
+    function obtenerFechaYDia(fechaRaw) {
+      if (!fechaRaw) return { diaSemana: 'Día', fechaFormatted: '--/--/----' };
+      const d = new Date(fechaRaw);
+      if (isNaN(d.getTime())) return { diaSemana: 'Día', fechaFormatted: String(fechaRaw) };
+      
+      const diaNum = String(d.getDate()).padStart(2, '0');
+      const mesNum = String(d.getMonth() + 1).padStart(2, '0');
+      const anioNum = d.getFullYear();
+      const fechaFormatted = `${diaNum}/${mesNum}/${anioNum}`;
+      
+      const diaTexto = d.toLocaleDateString('es-ES', { weekday: 'long' });
+      const diaSemana = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
+      
+      return { diaSemana, fechaFormatted };
+    }
+
     // 1. DESCARGA DIRECTA DEL ARCHIVO PDF VECTORIAL
     async function descargarPDFDirecto() {
       if (!parteSeleccionadoActivo) return;
@@ -654,13 +671,7 @@
       const doc = new jsPDF('p', 'mm', 'a4');
       const p = parteSeleccionadoActivo;
 
-      let fechaFormatted = p.fechaActo || '';
-      if (p.fechaActo) {
-        const d = new Date(p.fechaActo);
-        if (!isNaN(d.getTime())) {
-          fechaFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-        }
-      }
+      const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
       const hIni = limpiarHora(p.horaInicio);
       const hFin = limpiarHora(p.horaFin);
 
@@ -672,7 +683,7 @@
       doc.setFontSize(13);
       doc.text('Banda Municipal Huelva', 14, 25);
 
-      // Logo del Ayuntamiento: conversión segura a JPEG sobre fondo blanco
+      // Logo del Ayuntamiento: conversión limpia con altura contenida
       try {
         const imgParaPDF = await new Promise((resolve) => {
           const headerImg = document.querySelector('header img');
@@ -697,31 +708,31 @@
           ctx.drawImage(imgParaPDF, 0, 0);
           const logoJpeg = canvas.toDataURL('image/jpeg', 0.95);
 
-          // Calcular alto proporcional para un ancho de 50mm
-          const anchoMM = 50;
-          const altoMM = (canvas.height / canvas.width) * anchoMM;
-          doc.addImage(logoJpeg, 'JPEG', 146, 8, anchoMM, altoMM);
+          // Dimensiones ajustadas para evitar solapes
+          const anchoMM = 46;
+          const altoMM = Math.min((canvas.height / canvas.width) * anchoMM, 23);
+          doc.addImage(logoJpeg, 'JPEG', 150, 7, anchoMM, altoMM);
         }
       } catch (err) {
         console.error("Error al incrustar el logo en el PDF:", err);
       }
 
-      // Recuadro del Acto con texto más visible
+      // Recuadro del Acto: posición bajada para que no toque el logo
       const actoTexto = (p.nombreActo || '-').toUpperCase();
       doc.setDrawColor(0, 0, 0);
       doc.setLineWidth(0.8);
-      doc.rect(14, 32, 182, 10.5);
+      doc.rect(14, 37, 182, 10.5);
       doc.setFontSize(13);
       doc.setFont('helvetica', 'bold');
-      doc.text(actoTexto, 105, 39, { align: 'center' });
+      doc.text(actoTexto, 105, 44, { align: 'center' });
 
-      // Subtítulo con fecha y horario (negro puro y mayor tamaño)
+      // Subtítulo con día de la semana dinámico
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10.5);
       doc.setTextColor(0, 0, 0);
-      doc.text(`Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`, 14, 48);
+      doc.text(`Parte de asistencia - ${diaSemana}: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`, 14, 53);
 
-      // Tabla de componentes (fuente de nombres notablemente más grande)
+      // Tabla de componentes (fuente clara y visible)
       const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
       const filasTabla = PLANTILLA_COMPONENTES.map(nombre => {
         const asiste = listaAsistentes.includes(nombre.toUpperCase());
@@ -733,7 +744,7 @@
       });
 
       doc.autoTable({
-        startY: 51,
+        startY: 56,
         head: [['Componente', 'Asiste', 'Observaciones']],
         body: filasTabla,
         theme: 'plain',
@@ -745,17 +756,17 @@
           lineWidth: 0.3,
           fontSize: 10,
           halign: 'left',
-          cellPadding: 1.5
+          cellPadding: 1.3
         },
         columnStyles: {
-          0: { cellWidth: 106, fontStyle: 'bold', fontSize: 9.5 },
-          1: { cellWidth: 20, halign: 'center', fontStyle: 'bold', fontSize: 9.5 },
-          2: { cellWidth: 56, fontSize: 9, fontStyle: 'italic', textColor: [0, 0, 0] }
+          0: { cellWidth: 106, fontStyle: 'bold', fontSize: 9.3 },
+          1: { cellWidth: 20, halign: 'center', fontStyle: 'bold', fontSize: 9.3 },
+          2: { cellWidth: 56, fontSize: 8.8, fontStyle: 'italic', textColor: [0, 0, 0] }
         },
         styles: {
           lineColor: [0, 0, 0],
           lineWidth: 0.25,
-          cellPadding: 1.25,
+          cellPadding: 1.15,
           textColor: [0, 0, 0]
         },
         didParseCell: function(data) {
@@ -769,7 +780,7 @@
       });
 
       // Pie y Firma en negro
-      const posYFinal = doc.lastAutoTable.finalY + 7;
+      const posYFinal = doc.lastAutoTable.finalY + 6;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10.5);
       doc.setTextColor(0, 0, 0);
@@ -788,13 +799,7 @@
       if (!parteSeleccionadoActivo) return;
       const p = parteSeleccionadoActivo;
 
-      let fechaFormatted = p.fechaActo || '';
-      if (p.fechaActo) {
-        const d = new Date(p.fechaActo);
-        if (!isNaN(d.getTime())) {
-          fechaFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-        }
-      }
+      const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
       const hIni = limpiarHora(p.horaInicio);
       const hFin = limpiarHora(p.horaFin);
       const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
@@ -862,7 +867,7 @@
             <img src="${logoSrc}" class="logo" alt="Ayuntamiento de Huelva">
           </div>
           <div class="acto-box">${(p.nombreActo || '-').toUpperCase()}</div>
-          <div class="meta-info">Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.</div>
+          <div class="meta-info">Parte de asistencia - ${diaSemana}: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.</div>
           <table>
             <thead>
               <tr>
