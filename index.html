@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Partes de Trabajo - Banda Sinfónica Municipal de Huelva</title>
 
-  <!-- Librería para generar PDF oficial -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Generador Vectorial Nativo -->
 
   <!-- Favicons -->
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
@@ -130,12 +129,18 @@
           <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">1. Información del Acto</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha del Acto *</label>
-              <input type="date" id="fechaActo" name="fechaActo" required class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+              <label class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>Fecha del Acto *</span>
+                <span id="diaSemanaEtiqueta" class="text-xs font-bold text-huelva-700 uppercase"></span>
+              </label>
+              <input type="date" id="fechaActo" name="fechaActo" onchange="actualizarDiaSemana(this.value)" required class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Acto *</label>
-              <input type="text" id="nombreActo" name="nombreActo" placeholder="Ej. Concierto de Primavera" required class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+              <input type="text" id="nombreActo" name="nombreActo" list="listaActosRegistrados" placeholder="Escribe o selecciona de anteriores..." required autocomplete="off" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+              <datalist id="listaActosRegistrados">
+                <!-- Se rellena automáticamente con los actos previos -->
+              </datalist>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Servicio</label>
@@ -203,10 +208,15 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Enviado RRHH</label>
-              <select id="enviadoPersonal" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
-                <option value="No">No</option>
-                <option value="Si">Si</option>
-              </select>
+              <input type="hidden" id="enviadoPersonal" value="No">
+              <div class="flex items-center space-x-2 mt-1">
+                <button type="button" id="btnRRHH_No" onclick="setEnviadoRRHH('No')" class="flex-1 py-2 text-xs font-bold rounded-lg border border-red-500 bg-red-600 text-white shadow-sm transition">
+                  NO
+                </button>
+                <button type="button" id="btnRRHH_Si" onclick="setEnviadoRRHH('Si')" class="flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-emerald-500 transition">
+                  SI
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -247,20 +257,23 @@
     </div>
   </div>
 
-  <!-- MODAL: DETALLES DEL PARTE Y VISTA OFICIAL -->
+  <!-- VENTANA EMERGENTE: DETALLES COMPLETOS DEL PARTE -->
   <div id="modalDetalle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
       
-      <!-- Cabecera del Detalle -->
+      <!-- Cabecera de la Ventana Emergente -->
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-slate-900" id="detTituloModal">Detalle de Parte de Trabajo</h3>
-          <p class="text-xs text-slate-500">Consulta completa y generación de documento oficial en PDF</p>
+          <div class="flex items-center space-x-2">
+            <span id="detBadgeTipo" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-huelva-100 text-huelva-800">Dedicación</span>
+            <span id="detBadgeRRHH" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">RRHH: No</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mt-1" id="detNombreActo">-</h3>
         </div>
         <div class="flex items-center space-x-2">
-          <button onclick="descargarPDFParte()" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition">
+          <button onclick="descargarPDFParte()" class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition" title="Descargar parte oficial en PDF">
             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Descargar PDF
+            Exportar PDF
           </button>
           <button onclick="cerrarDetalle()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200/60 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -268,53 +281,104 @@
         </div>
       </div>
 
-      <!-- Contenedor scrollable con el formato de la plantilla oficial -->
-      <div class="p-4 sm:p-8 overflow-y-auto bg-slate-100 flex justify-center">
-        <!-- Plantilla exacta del documento de Asistencia -->
-        <div id="plantillaPDF" class="bg-white p-6 sm:p-10 rounded shadow border border-slate-200 w-full max-w-[760px] text-black text-xs font-sans">
-          
-          <!-- Encabezado Oficial -->
-          <div class="flex justify-between items-start mb-6">
-            <div>
-              <h2 class="text-base font-black tracking-tight text-black">PARTE DE ASISTENCIA</h2>
-              <h3 class="text-sm font-bold text-black">Banda Municipal Huelva</h3>
+      <!-- Contenido Detallado -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        
+        <!-- Bloque 1: Datos Generales -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-xs">
+          <div>
+            <span class="text-slate-400 font-semibold block uppercase">Fecha</span>
+            <strong class="text-slate-800 text-sm" id="detFecha">-</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 font-semibold block uppercase">Horario</span>
+            <strong class="text-slate-800 text-sm" id="detHorario">-</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 font-semibold block uppercase">Motivo</span>
+            <strong class="text-slate-800 text-sm" id="detMotivo">-</strong>
+          </div>
+        </div>
+
+        <!-- Bloque 2: Cómputo de Horas -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Desglose de Horas</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm">
+              <span class="text-[11px] text-slate-500 block">Dedicación</span>
+              <strong class="text-xs text-slate-800" id="detHDed">--:--</strong>
             </div>
-            <img src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-14 w-auto object-contain">
-          </div>
-
-          <!-- Recuadro Nombre del Acto -->
-          <div class="border-2 border-black py-2.5 px-4 text-center font-bold text-base mb-6 text-black" id="pdfNombreActo">
-            -
-          </div>
-
-          <!-- Metadatos de Fecha y Horario -->
-          <p class="text-xs mb-3 text-slate-800" id="pdfMetaDatos">
-            Parte de asistencia - dia: --/--/---- - Horario de: --:--h. a: --:-- h.
-          </p>
-
-          <!-- Tabla de Asistencia -->
-          <table class="w-full border-collapse border border-slate-700 text-xs mb-8">
-            <thead>
-              <tr class="bg-[#b4c7e7] text-black">
-                <th class="border border-slate-700 px-3 py-1.5 text-left font-bold w-1/2">Componente</th>
-                <th class="border border-slate-700 px-2 py-1.5 text-center font-bold w-20">Asiste</th>
-                <th class="border border-slate-700 px-3 py-1.5 text-left font-bold">Observaciones</th>
-              </tr>
-            </thead>
-            <tbody id="pdfTablaCuerpo">
-              <!-- Rellenado dinámicamente -->
-            </tbody>
-          </table>
-
-          <!-- Sección de Firma -->
-          <div class="mt-8 pt-4">
-            <p class="font-bold text-xs text-black">Sergio Jiménez Arias</p>
-            <p class="text-[11px] text-slate-800">(SubDirector Banda Municipal de Música)</p>
-            <div class="h-16 flex items-end">
-              <!-- Espacio para firma futura -->
+            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm">
+              <span class="text-[11px] text-slate-500 block">Ordinarias</span>
+              <strong class="text-xs text-slate-800" id="detHOrd">--:--</strong>
+            </div>
+            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm">
+              <span class="text-[11px] text-slate-500 block">Festivas</span>
+              <strong class="text-xs text-slate-800" id="detHFest">--:--</strong>
+            </div>
+            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm">
+              <span class="text-[11px] text-slate-500 block">Nocturnas</span>
+              <strong class="text-xs text-slate-800" id="detHNoct">--:--</strong>
+            </div>
+            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm">
+              <span class="text-[11px] text-slate-500 block">Fest / Noct</span>
+              <strong class="text-xs text-slate-800" id="detHFestNoct">--:--</strong>
             </div>
           </div>
         </div>
+
+        <!-- Bloque 3: Observaciones -->
+        <div id="detContenedorObservaciones">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Observaciones</h4>
+          <p class="text-xs text-slate-700 bg-slate-50 border border-slate-200 p-3 rounded-lg" id="detObservaciones">Sin observaciones registradas.</p>
+        </div>
+
+        <!-- Bloque 4: Asistencia Detallada Nominal -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Asistencia de Componentes</h4>
+            <span class="text-xs font-semibold text-huelva-700 bg-huelva-50 px-2.5 py-1 rounded" id="detResumenAsistencia">- / - Asistentes</span>
+          </div>
+          <div id="detListaAsistentes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto border border-slate-200 p-3 rounded-xl bg-slate-50">
+            <!-- Rellenado dinámicamente con Si/No -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="cerrarDetalle()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANTILLA OCULTA EXCLUSIVA PARA GENERAR EL PDF -->
+  <div style="position: absolute; left: -9999px; top: -9999px;">
+    <div id="plantillaPDF" class="bg-white p-8 w-[720px] text-black text-xs font-sans">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <h2 class="text-base font-black tracking-tight text-black">PARTE DE ASISTENCIA</h2>
+          <h3 class="text-sm font-bold text-black">Banda Municipal Huelva</h3>
+        </div>
+        <img src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-14 w-auto object-contain">
+      </div>
+      <div class="border-2 border-black py-2.5 px-4 text-center font-bold text-base mb-5 text-black" id="pdfNombreActo">-</div>
+      <p class="text-xs mb-3 text-slate-800" id="pdfMetaDatos">Parte de asistencia - dia: --/--/---- - Horario de: --:--h. a: --:-- h.</p>
+      <table class="w-full border-collapse border border-slate-700 text-xs mb-6">
+        <thead>
+          <tr class="bg-[#b4c7e7] text-black">
+            <th class="border border-slate-700 px-3 py-1.5 text-left font-bold w-1/2">Componente</th>
+            <th class="border border-slate-700 px-2 py-1.5 text-center font-bold w-20">Asiste</th>
+            <th class="border border-slate-700 px-3 py-1.5 text-left font-bold">Observaciones</th>
+          </tr>
+        </thead>
+        <tbody id="pdfTablaCuerpo"></tbody>
+      </table>
+      <div class="mt-6 pt-2">
+        <p class="font-bold text-xs text-black">Sergio Jiménez Arias</p>
+        <p class="text-[11px] text-slate-800">(SubDirector Banda Municipal de Música)</p>
+        <div class="h-14"></div>
       </div>
     </div>
   </div>
@@ -367,8 +431,59 @@
       checkboxes.forEach(cb => cb.checked = masterCheckbox.checked);
     }
 
+    // Control de Enviado RRHH (Botones No / Si)
+    function setEnviadoRRHH(valor) {
+      document.getElementById('enviadoPersonal').value = valor;
+      const btnNo = document.getElementById('btnRRHH_No');
+      const btnSi = document.getElementById('btnRRHH_Si');
+      
+      if (valor === 'Si') {
+        btnSi.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-emerald-500 bg-emerald-600 text-white shadow-sm transition";
+        btnNo.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-red-500 transition";
+      } else {
+        btnNo.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-red-500 bg-red-600 text-white shadow-sm transition";
+        btnSi.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-emerald-500 transition";
+      }
+    }
+
+    // Actualizar etiqueta del día de la semana
+    function actualizarDiaSemana(fechaStr) {
+      const etiqueta = document.getElementById('diaSemanaEtiqueta');
+      if (!fechaStr) {
+        etiqueta.textContent = '';
+        return;
+      }
+      const partes = fechaStr.split('-');
+      const d = new Date(partes[0], partes[1] - 1, partes[2]);
+      const diaTexto = d.toLocaleDateString('es-ES', { weekday: 'long' });
+      etiqueta.textContent = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
+    }
+
+    // Establecer la fecha actual por defecto en el input
+    function establecerFechaActual() {
+      const input = document.getElementById('fechaActo');
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      const hoyISO = `${anio}-${mes}-${dia}`;
+      input.value = hoyISO;
+      actualizarDiaSemana(hoyISO);
+    }
+
+    // Poblar datalist de nombres de actos previos (sin duplicados)
+    function actualizarListaActosRegistrados() {
+      const datalist = document.getElementById('listaActosRegistrados');
+      if (!datalist) return;
+      const nombresUnicos = [...new Set(partesRegistrados.map(p => (p.nombreActo || '').trim()).filter(Boolean))];
+      datalist.innerHTML = nombresUnicos.map(nombre => `<option value="${nombre}"></option>`).join('');
+    }
+
     // 3. Control del Modal
     function abrirModal() {
+      establecerFechaActual();
+      setEnviadoRRHH('No');
+      actualizarListaActosRegistrados();
       document.getElementById('modalFormulario').classList.remove('hidden');
     }
 
@@ -407,48 +522,97 @@
       if (!parteSeleccionadoActivo) return;
 
       const p = parteSeleccionadoActivo;
-      document.getElementById('detTituloModal').textContent = p.nombreActo || 'Detalle del Parte';
-      document.getElementById('pdfNombreActo').textContent = p.nombreActo || 'Acto sin título';
+
+      // 1. Datos para la ventana emergente central
+      document.getElementById('detNombreActo').textContent = p.nombreActo || 'Acto sin título';
+      document.getElementById('detBadgeTipo').textContent = p.tipo || 'Sin Tipo';
       
-      // Fecha en formato dd/mm/aaaa
-      let fechaFormatted = p.fechaActo;
+      const badgeRRHH = document.getElementById('detBadgeRRHH');
+      const esRRHH = (p.enviadoPersonal || 'No').trim().toLowerCase() === 'si';
+      badgeRRHH.textContent = `RRHH: ${esRRHH ? 'Sí' : 'No'}`;
+      badgeRRHH.className = esRRHH 
+        ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
+        : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300";
+
+      // Formato fecha dd/mm/aaaa
+      let fechaFormatted = p.fechaActo || 'Sin fecha';
       if (p.fechaActo) {
         const d = new Date(p.fechaActo);
         if (!isNaN(d.getTime())) {
           fechaFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
         }
       }
-      
+      document.getElementById('detFecha').textContent = fechaFormatted;
+
       const hIni = limpiarHora(p.horaInicio);
       const hFin = limpiarHora(p.horaFin);
-      document.getElementById('pdfMetaDatos').textContent = `Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`;
+      document.getElementById('detHorario').textContent = `${hIni} - ${hFin}h`;
+      document.getElementById('detMotivo').textContent = p.motivo || 'No especificado';
 
-      // Comprobar asistentes
-      const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase());
-      const cuerpoTabla = document.getElementById('pdfTablaCuerpo');
-      cuerpoTabla.innerHTML = "";
+      // Horas desglosadas
+      document.getElementById('detHDed').textContent = p.horasDedicacion || '--:--';
+      document.getElementById('detHOrd').textContent = p.horasOrdinarias || '--:--';
+      document.getElementById('detHFest').textContent = p.horasFestivas || '--:--';
+      document.getElementById('detHNoct').textContent = p.horasNocturnas || '--:--';
+      document.getElementById('detHFestNoct').textContent = p.horasFestNoct || '--:--';
+
+      // Observaciones
+      document.getElementById('detObservaciones').textContent = p.observaciones && p.observaciones.trim().length > 0 
+        ? p.observaciones 
+        : 'Sin notas u observaciones añadidas.';
+
+      // Procesar lista nominal de asistentes
+      const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
+      let asistieronTotal = 0;
+
+      const contenedorLista = document.getElementById('detListaAsistentes');
+      contenedorLista.innerHTML = '';
+
+      // También dejamos preparada la tabla oculta del PDF
+      document.getElementById('pdfNombreActo').textContent = p.nombreActo || 'Acto sin título';
+      document.getElementById('pdfMetaDatos').textContent = `Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`;
+      const cuerpoTablaPDF = document.getElementById('pdfTablaCuerpo');
+      cuerpoTablaPDF.innerHTML = '';
 
       PLANTILLA_COMPONENTES.forEach(nombre => {
         const asiste = listaAsistentes.includes(nombre.toUpperCase());
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 border-b border-slate-300";
+        if (asiste) asistieronTotal++;
 
+        // Elemento visual en la ventana emergente
+        const cardMúsico = document.createElement('div');
+        cardMúsico.className = `flex items-center justify-between p-2 rounded-lg border text-xs ${
+          asiste ? 'bg-white border-emerald-200 text-slate-800' : 'bg-red-50/50 border-red-200 text-slate-700'
+        }`;
+        cardMúsico.innerHTML = `
+          <span class="font-medium truncate ${asiste ? 'text-slate-800' : 'text-red-700'}">${nombre}</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold ${asiste ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+            ${asiste ? 'Asiste' : 'No Asiste'}
+          </span>
+        `;
+        contenedorLista.appendChild(cardMúsico);
+
+        // Fila para el PDF oficial
+        const trPDF = document.createElement('tr');
+        trPDF.className = "border-b border-slate-300";
         if (asiste) {
-          tr.innerHTML = `
+          trPDF.innerHTML = `
             <td class="border border-slate-400 px-3 py-1 font-medium text-emerald-800">${nombre}</td>
             <td class="border border-slate-400 px-2 py-1 text-center font-bold text-emerald-700">Si</td>
             <td class="border border-slate-400 px-3 py-1 text-slate-600"></td>
           `;
         } else {
-          tr.innerHTML = `
+          trPDF.innerHTML = `
             <td class="border border-slate-400 px-3 py-1 font-bold text-red-600">${nombre}</td>
             <td class="border border-slate-400 px-2 py-1 text-center font-bold text-red-600">No</td>
             <td class="border border-slate-400 px-3 py-1 text-slate-700 text-[11px] italic">Ausencia</td>
           `;
         }
-        cuerpoTabla.appendChild(tr);
+        cuerpoTablaPDF.appendChild(trPDF);
       });
 
+      document.getElementById('detResumenAsistencia').textContent = `${asistieronTotal} de ${PLANTILLA_COMPONENTES.length} componentes`;
+
+      // Abrir la ventana emergente central
       document.getElementById('modalDetalle').classList.remove('hidden');
     }
 
@@ -459,18 +623,188 @@
 
     function descargarPDFParte() {
       if (!parteSeleccionadoActivo) return;
-      const elemento = document.getElementById('plantillaPDF');
-      const nombreLimpio = (parteSeleccionadoActivo.nombreActo || 'Parte').replace(/\s+/g, '_');
-      
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `Parte_${nombreLimpio}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
 
-      html2pdf().set(opt).from(elemento).save();
+      const p = parteSeleccionadoActivo;
+      let fechaFormatted = p.fechaActo || '';
+      if (p.fechaActo) {
+        const d = new Date(p.fechaActo);
+        if (!isNaN(d.getTime())) {
+          fechaFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+      }
+      const hIni = limpiarHora(p.horaInicio);
+      const hFin = limpiarHora(p.horaFin);
+      const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
+
+      let filasTablaHTML = '';
+      PLANTILLA_COMPONENTES.forEach(nombre => {
+        const asiste = listaAsistentes.includes(nombre.toUpperCase());
+        filasTablaHTML += `
+          <tr>
+            <td style="border: 1px solid #334155; padding: 3px 8px; font-weight: 500; color: ${asiste ? '#047857' : '#dc2626'};">
+              ${nombre}
+            </td>
+            <td style="border: 1px solid #334155; padding: 3px 6px; text-align: center; font-weight: 700; color: ${asiste ? '#047857' : '#dc2626'};">
+              ${asiste ? 'Si' : 'No'}
+            </td>
+            <td style="border: 1px solid #334155; padding: 3px 8px; color: #475569; font-style: ${asiste ? 'normal' : 'italic'}; font-size: 10px;">
+              ${asiste ? '' : 'Ausencia'}
+            </td>
+          </tr>
+        `;
+      });
+
+      // Creamos un iframe aislado para renderizar PDF vectorial puro sin capturas de pantalla
+      const printIframe = document.createElement('iframe');
+      printIframe.style.position = 'fixed';
+      printIframe.style.right = '0';
+      printIframe.style.bottom = '0';
+      printIframe.style.width = '0';
+      printIframe.style.height = '0';
+      printIframe.style.border = '0';
+      document.body.appendChild(printIframe);
+
+      const doc = printIframe.contentWindow.document;
+      doc.open();
+      doc.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <title>Parte_${(p.nombreActo || 'Parte').replace(/\\s+/g, '_')}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 15mm 15mm 15mm 15mm;
+            }
+            * {
+              box-sizing: border-box;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+              color: #000;
+              margin: 0;
+              padding: 0;
+              font-size: 11px;
+              line-height: 1.3;
+            }
+            .header {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              margin-bottom: 20px;
+            }
+            .header-title h1 {
+              font-size: 16px;
+              font-weight: 900;
+              margin: 0;
+              letter-spacing: -0.3px;
+              text-transform: uppercase;
+            }
+            .header-title h2 {
+              font-size: 13px;
+              font-weight: 700;
+              margin: 2px 0 0 0;
+            }
+            .logo {
+              height: 52px;
+              width: auto;
+              object-fit: contain;
+            }
+            .acto-box {
+              border: 2px solid #000;
+              padding: 8px 12px;
+              text-align: center;
+              font-weight: 800;
+              font-size: 14px;
+              margin-bottom: 16px;
+            }
+            .meta-info {
+              font-size: 11px;
+              color: #1e293b;
+              margin-bottom: 12px;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              border: 1px solid #334155;
+              font-size: 11px;
+              margin-bottom: 25px;
+            }
+            th {
+              background-color: #b4c7e7 !important;
+              border: 1px solid #334155;
+              padding: 6px 8px;
+              text-align: left;
+              font-weight: 700;
+            }
+            .firmas {
+              margin-top: 20px;
+              page-break-inside: avoid;
+            }
+            .firma-nombre {
+              font-weight: 800;
+              font-size: 11px;
+              margin: 0;
+            }
+            .firma-cargo {
+              font-size: 10.5px;
+              color: #334155;
+              margin: 1px 0 0 0;
+            }
+            .espacio-firma {
+              height: 55px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="header-title">
+              <h1>PARTE DE ASISTENCIA</h1>
+              <h2>Banda Municipal Huelva</h2>
+            </div>
+            <img src="./img/logo-huelva.png" class="logo" alt="Ayuntamiento de Huelva">
+          </div>
+
+          <div class="acto-box">${p.nombreActo || '-'}</div>
+
+          <div class="meta-info">
+            Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 50%;">Componente</th>
+                <th style="width: 15%; text-align: center;">Asiste</th>
+                <th style="width: 35%;">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasTablaHTML}
+            </tbody>
+          </table>
+
+          <div class="firmas">
+            <p class="firma-nombre">Sergio Jiménez Arias</p>
+            <p class="firma-cargo">(SubDirector Banda Municipal de Música)</p>
+            <div class="espacio-firma"></div>
+          </div>
+        </body>
+        </html>
+      `);
+      doc.close();
+
+      // Disparamos la impresión vectorial en cuanto se cargue la imagen y fuentes
+      setTimeout(() => {
+        printIframe.contentWindow.focus();
+        printIframe.contentWindow.print();
+        setTimeout(() => {
+          document.body.removeChild(printIframe);
+        }, 1000);
+      }, 350);
     }
 
     function limpiarHora(valorHora) {
