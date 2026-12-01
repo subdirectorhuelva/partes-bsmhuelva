@@ -666,34 +666,62 @@
 
       // Cabecera institucional
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(14);
+      doc.setFontSize(16);
       doc.setTextColor(0, 0, 0);
-      doc.text('PARTE DE ASISTENCIA', 14, 20);
-      doc.setFontSize(12);
-      doc.text('Banda Municipal Huelva', 14, 26);
+      doc.text('PARTE DE ASISTENCIA', 14, 18);
+      doc.setFontSize(13);
+      doc.text('Banda Municipal Huelva', 14, 25);
 
-      // Logo del Ayuntamiento a la derecha
-      const logoData = await obtenerImagenBase64('./img/logo-huelva.png');
-      if (logoData) {
-        doc.addImage(logoData, 'PNG', 150, 10, 46, 20);
+      // Logo del Ayuntamiento: conversión segura a JPEG sobre fondo blanco
+      try {
+        const imgParaPDF = await new Promise((resolve) => {
+          const headerImg = document.querySelector('header img');
+          if (headerImg && headerImg.complete && headerImg.naturalWidth > 0) {
+            resolve(headerImg);
+            return;
+          }
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = './img/logo-huelva.png';
+        });
+
+        if (imgParaPDF) {
+          const canvas = document.createElement('canvas');
+          canvas.width = imgParaPDF.naturalWidth || 400;
+          canvas.height = imgParaPDF.naturalHeight || 160;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(imgParaPDF, 0, 0);
+          const logoJpeg = canvas.toDataURL('image/jpeg', 0.95);
+
+          // Calcular alto proporcional para un ancho de 50mm
+          const anchoMM = 50;
+          const altoMM = (canvas.height / canvas.width) * anchoMM;
+          doc.addImage(logoJpeg, 'JPEG', 146, 8, anchoMM, altoMM);
+        }
+      } catch (err) {
+        console.error("Error al incrustar el logo en el PDF:", err);
       }
 
-      // Recuadro del Acto
+      // Recuadro del Acto con texto más visible
       const actoTexto = (p.nombreActo || '-').toUpperCase();
       doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(0.6);
-      doc.rect(14, 34, 182, 10);
-      doc.setFontSize(12);
+      doc.setLineWidth(0.8);
+      doc.rect(14, 32, 182, 10.5);
+      doc.setFontSize(13);
       doc.setFont('helvetica', 'bold');
-      doc.text(actoTexto, 105, 40.5, { align: 'center' });
+      doc.text(actoTexto, 105, 39, { align: 'center' });
 
-      // Subtítulo con fecha y horario
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9.5);
-      doc.setTextColor(40, 40, 40);
-      doc.text(`Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`, 14, 49);
+      // Subtítulo con fecha y horario (negro puro y mayor tamaño)
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`, 14, 48);
 
-      // Tabla de componentes (vectorial pura)
+      // Tabla de componentes (fuente de nombres notablemente más grande)
       const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
       const filasTabla = PLANTILLA_COMPONENTES.map(nombre => {
         const asiste = listaAsistentes.includes(nombre.toUpperCase());
@@ -705,7 +733,7 @@
       });
 
       doc.autoTable({
-        startY: 52,
+        startY: 51,
         head: [['Componente', 'Asiste', 'Observaciones']],
         body: filasTabla,
         theme: 'plain',
@@ -713,20 +741,21 @@
           fillColor: [180, 199, 231],
           textColor: [0, 0, 0],
           fontStyle: 'bold',
-          lineColor: [50, 50, 50],
-          lineWidth: 0.25,
-          fontSize: 8.5,
-          halign: 'left'
+          lineColor: [0, 0, 0],
+          lineWidth: 0.3,
+          fontSize: 10,
+          halign: 'left',
+          cellPadding: 1.5
         },
         columnStyles: {
-          0: { cellWidth: 100, fontStyle: 'bold', fontSize: 7.5 },
-          1: { cellWidth: 22, halign: 'center', fontStyle: 'bold', fontSize: 8 },
-          2: { cellWidth: 60, fontSize: 7.5, fontStyle: 'italic' }
+          0: { cellWidth: 106, fontStyle: 'bold', fontSize: 9.5 },
+          1: { cellWidth: 20, halign: 'center', fontStyle: 'bold', fontSize: 9.5 },
+          2: { cellWidth: 56, fontSize: 9, fontStyle: 'italic', textColor: [0, 0, 0] }
         },
         styles: {
-          lineColor: [50, 50, 50],
-          lineWidth: 0.2,
-          cellPadding: 1.5,
+          lineColor: [0, 0, 0],
+          lineWidth: 0.25,
+          cellPadding: 1.25,
           textColor: [0, 0, 0]
         },
         didParseCell: function(data) {
@@ -739,15 +768,15 @@
         }
       });
 
-      // Pie y Firma
-      const posYFinal = doc.lastAutoTable.finalY + 8;
+      // Pie y Firma en negro
+      const posYFinal = doc.lastAutoTable.finalY + 7;
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(10.5);
       doc.setTextColor(0, 0, 0);
       doc.text('Sergio Jiménez Arias', 14, posYFinal);
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.text('(SubDirector Banda Municipal de Música)', 14, posYFinal + 4);
+      doc.setFontSize(9);
+      doc.text('(SubDirector Banda Municipal de Música)', 14, posYFinal + 4.5);
 
       // Guardado directo en el disco duro
       const nombreArchivo = `Parte_${(p.nombreActo || 'Parte').replace(/\s+/g, '_')}_${fechaFormatted.replace(/\//g, '-')}.pdf`;
@@ -770,18 +799,22 @@
       const hFin = limpiarHora(p.horaFin);
       const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
 
+      // Usar el src absoluto resuelto de la imagen activa en la cabecera
+      const headerImgElem = document.querySelector('header img');
+      const logoSrc = headerImgElem ? headerImgElem.src : 'img/logo-huelva.png';
+
       let filasTablaHTML = '';
       PLANTILLA_COMPONENTES.forEach(nombre => {
         const asiste = listaAsistentes.includes(nombre.toUpperCase());
         filasTablaHTML += `
           <tr>
-            <td style="border: 1px solid #334155; padding: 2px 6px; font-weight: 600; color: ${asiste ? '#047857' : '#dc2626'};">
+            <td style="border: 1px solid #000; padding: 3px 8px; font-weight: 700; font-size: 12.5px; color: ${asiste ? '#047857' : '#dc2626'};">
               ${nombre}
             </td>
-            <td style="border: 1px solid #334155; padding: 2px 6px; text-align: center; font-weight: 700; color: ${asiste ? '#047857' : '#dc2626'};">
+            <td style="border: 1px solid #000; padding: 3px 6px; text-align: center; font-weight: 800; font-size: 13px; color: ${asiste ? '#047857' : '#dc2626'};">
               ${asiste ? 'Si' : 'No'}
             </td>
-            <td style="border: 1px solid #334155; padding: 2px 6px; color: #475569; font-style: ${asiste ? 'normal' : 'italic'}; font-size: 10px;">
+            <td style="border: 1px solid #000; padding: 3px 8px; color: #000; font-style: italic; font-size: 11.5px;">
               ${asiste ? '' : 'Ausencia'}
             </td>
           </tr>
@@ -802,22 +835,22 @@
         <html lang="es">
         <head>
           <meta charset="UTF-8">
-          <title>Imprimir_${(p.nombreActo || 'Parte').replace(/\\s+/g, '_')}</title>
+          <title>Parte_${(p.nombreActo || 'Parte').replace(/\\s+/g, '_')}</title>
           <style>
-            @page { size: A4 portrait; margin: 12mm 15mm; }
+            @page { size: A4 portrait; margin: 10mm 14mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #000; margin: 0; font-size: 11px; }
-            .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-            .header-title h1 { font-size: 15px; font-weight: 900; margin: 0; }
-            .header-title h2 { font-size: 12px; font-weight: 700; margin: 2px 0 0 0; }
-            .logo { height: 48px; }
-            .acto-box { border: 2px solid #000; padding: 6px 10px; text-align: center; font-weight: 800; font-size: 13px; margin-bottom: 10px; }
-            .meta-info { font-size: 10.5px; margin-bottom: 8px; }
-            table { width: 100%; border-collapse: collapse; border: 1px solid #334155; font-size: 10px; }
-            th { background-color: #b4c7e7 !important; border: 1px solid #334155; padding: 4px 6px; text-align: left; font-weight: 700; }
-            .firmas { margin-top: 15px; page-break-inside: avoid; }
-            .firma-nombre { font-weight: 800; font-size: 10.5px; margin: 0; }
-            .firma-cargo { font-size: 10px; margin: 1px 0 0 0; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #000; margin: 0; font-size: 12px; }
+            .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+            .header-title h1 { font-size: 18px; font-weight: 900; margin: 0; color: #000; letter-spacing: -0.5px; }
+            .header-title h2 { font-size: 14px; font-weight: 700; margin: 2px 0 0 0; color: #000; }
+            .logo { height: 58px; max-width: 170px; object-fit: contain; }
+            .acto-box { border: 2.5px solid #000; padding: 6px 12px; text-align: center; font-weight: 900; font-size: 15px; margin-bottom: 8px; color: #000; }
+            .meta-info { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #000; }
+            table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; }
+            th { background-color: #b4c7e7 !important; border: 1px solid #000; padding: 5px 8px; text-align: left; font-weight: 800; font-size: 13px; color: #000; }
+            .firmas { margin-top: 12px; page-break-inside: avoid; }
+            .firma-nombre { font-weight: 800; font-size: 13px; margin: 0; color: #000; }
+            .firma-cargo { font-size: 11.5px; margin: 1px 0 0 0; color: #000; }
           </style>
         </head>
         <body>
@@ -826,16 +859,16 @@
               <h1>PARTE DE ASISTENCIA</h1>
               <h2>Banda Municipal Huelva</h2>
             </div>
-            <img src="./img/logo-huelva.png" class="logo" alt="Ayuntamiento de Huelva">
+            <img src="${logoSrc}" class="logo" alt="Ayuntamiento de Huelva">
           </div>
           <div class="acto-box">${(p.nombreActo || '-').toUpperCase()}</div>
           <div class="meta-info">Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.</div>
           <table>
             <thead>
               <tr>
-                <th style="width: 50%;">Componente</th>
-                <th style="width: 15%; text-align: center;">Asiste</th>
-                <th style="width: 35%;">Observaciones</th>
+                <th style="width: 54%;">Componente</th>
+                <th style="width: 16%; text-align: center;">Asiste</th>
+                <th style="width: 30%;">Observaciones</th>
               </tr>
             </thead>
             <tbody>${filasTablaHTML}</tbody>
