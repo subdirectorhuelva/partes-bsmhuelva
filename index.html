@@ -3,161 +3,597 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Partes de Trabajo - Banda Municipal de Huelva</title>
+  <title>Partes de Trabajo - Banda Sinfónica Municipal de Huelva</title>
+
+  <!-- Librería para generar PDF oficial -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <!-- Favicons -->
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="512x512" href="img/favicon-512x512.png">
 
+  <!-- Tailwind CSS & Google Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            huelva: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              600: '#0284c7', // Azul institucional
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-gray-100 min-h-screen p-4 md:p-8">
-  <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6">
-    <header class="border-b pb-4 mb-6">
-      <h1 class="text-2xl font-bold text-gray-800">Banda Municipal de Huelva</h1>
-      <p class="text-gray-600">Nuevo Parte de Trabajo y Asistencia</p>
-    </header>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
 
-    <form id="parteForm" class="space-y-6">
-      <!-- Datos Principales -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Fecha del Acto</label>
-          <input type="date" id="fechaActo" name="fechaActo" required class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+  <!-- CABECERA PRINCIPAL -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Identidad Institucional: Logo y Títulos -->
+        <div class="flex items-center space-x-4">
+          <img src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-12 w-auto object-contain">
+          <div class="border-l border-slate-200 pl-4 hidden sm:block">
+            <h1 class="text-base font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
+            <p class="text-xs font-medium text-huelva-700 uppercase tracking-wider">Gestión de Partes de Trabajo</p>
+          </div>
         </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Nombre del Acto</label>
-          <input type="text" id="nombreActo" name="nombreActo" placeholder="Ej. Concierto de Primavera" required class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+
+        <!-- Reloj / Fecha en vivo & Botón Acción -->
+        <div class="flex items-center space-x-6">
+          <div class="text-right hidden md:block">
+            <div id="liveClock" class="text-xs font-semibold text-slate-600 capitalize">Cargando fecha...</div>
+            <span class="inline-flex items-center text-[11px] font-medium text-emerald-600">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Sistema sincronizado
+            </span>
+          </div>
+
+          <button onclick="abrirModal()" class="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm hover:shadow transition duration-150 ease-in-out focus:ring-2 focus:ring-huelva-600 focus:ring-offset-2">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Añadir Parte
+          </button>
         </div>
       </div>
+    </div>
+  </header>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Tipo</label>
-          <select id="tipo" name="tipo" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
-            <option value="Dedicación">Dedicación</option>
-            <option value="Horas Disponibilidad">Horas Disponibilidad</option>
-            <option value="Disponibilidad Cargo Dedicación">Disponibilidad Cargo Dedicación</option>
-            <option value="Acto de mañana">Acto de mañana</option>
-            <option value="Ensayo de Mañana">Ensayo de Mañana</option>
-            <option value="Horas Extras">Horas Extras</option>
-            <option value="Descanso">Descanso</option>
-            <option value="Pendiente solicitar">Pendiente solicitar</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Motivo</label>
-          <select id="motivo" name="motivo" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
-            <option value="2º Acto Disponibilidad">2º Acto Disponibilidad</option>
-            <option value="Más de 30 Días">Más de 30 Días</option>
-            <option value="Menos de 30 Días">Menos de 30 Días</option>
-            <option value="Acto de mañana">Acto de mañana</option>
-            <option value="Actuación confirmada en horario nocturno">Actuación confirmada en horario nocturno</option>
-            <option value="Actuación Cruz Roja">Actuación Cruz Roja</option>
-            <option value="Agotada Bolsa Dedicación">Agotada Bolsa Dedicación</option>
-            <option value="Aviso menos 15 Días">Aviso menos 15 Días</option>
-            <option value="Aviso menos de 72 horas">Aviso menos de 72 horas</option>
-            <option value="Concierto">Concierto</option>
-            <option value="Prueba sonido">Prueba sonido</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Horarios -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-lg">
-        <div>
-          <label class="block text-xs font-medium text-gray-700">Hora Inicio</label>
-          <input type="time" id="horaInicio" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">Hora Fin</label>
-          <input type="time" id="horaFin" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">H. Dedicación</label>
-          <input type="text" id="horasDedicacion" placeholder="24:00" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">H. Ordinarias</label>
-          <input type="text" id="horasOrdinarias" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">H. Festivas</label>
-          <input type="text" id="horasFestivas" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">H. Nocturnas</label>
-          <input type="text" id="horasNocturnas" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">H. Fest/Noct</label>
-          <input type="text" id="horasFestNoct" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-700">Enviado Personal</label>
-          <select id="enviadoPersonal" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
-            <option value="No">No</option>
-            <option value="Si">Si</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Listado de Componentes (Asistencia) -->
+  <!-- CONTENIDO PRINCIPAL: VISTA DE REGISTROS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Componentes Asistentes:</label>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto border p-3 rounded-md bg-gray-50">
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ADRIÁN DÍAZ GIRÁLDEZ" class="rounded"> <span class="text-sm">ADRIÁN DÍAZ GIRÁLDEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANA BELÉN RICO GOSÁLBEZ" class="rounded"> <span class="text-sm">ANA BELÉN RICO GOSÁLBEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO CARRIÓN MARTÍN" class="rounded"> <span class="text-sm">ANTONIO CARRIÓN MARTÍN</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO J. ARIAS DOMÍNGUEZ" class="rounded"> <span class="text-sm">ANTONIO J. ARIAS DOMÍNGUEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO LEÓN RASTROJO" class="rounded"> <span class="text-sm">ANTONIO LEÓN RASTROJO</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO MOYA MORENO" class="rounded"> <span class="text-sm">ANTONIO MOYA MORENO</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="CONCEPCIÓN LANUZA TORTOSA" class="rounded"> <span class="text-sm">CONCEPCIÓN LANUZA TORTOSA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="CRISTÓBAL GÁLVEZ PALMA" class="rounded"> <span class="text-sm">CRISTÓBAL GÁLVEZ PALMA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="DANIEL SANCHEZ MOGUEL" class="rounded"> <span class="text-sm">DANIEL SANCHEZ MOGUEL</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FERNANDO MARTÍN RIVERA" class="rounded"> <span class="text-sm">FERNANDO MARTÍN RIVERA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FERNANDO MÉNDEZ SANTOS" class="rounded"> <span class="text-sm">FERNANDO MÉNDEZ SANTOS</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FRANCISCO A. DE LA POZA CURIEL" class="rounded"> <span class="text-sm">FRANCISCO A. DE LA POZA CURIEL</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JAVIER SERRA ALTUR" class="rounded"> <span class="text-sm">JAVIER SERRA ALTUR</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JOSÉ CARLOS PULIDO DOMÍNGUEZ" class="rounded"> <span class="text-sm">JOSÉ CARLOS PULIDO DOMÍNGUEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JOSÉ SÁNCHEZ MOGUEL" class="rounded"> <span class="text-sm">JOSÉ SÁNCHEZ MOGUEL</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN ANTONIO GARCÍA DELGADO" class="rounded"> <span class="text-sm">JUAN ANTONIO GARCÍA DELGADO</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN ANTONIO SERRANO COSTA" class="rounded"> <span class="text-sm">JUAN ANTONIO SERRANO COSTA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN BAUTISTA DOMINGUEZ BANDA" class="rounded"> <span class="text-sm">JUAN BAUTISTA DOMINGUEZ BANDA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JULIO DÍAZ SÁNCHEZ" class="rounded"> <span class="text-sm">JULIO DÍAZ SÁNCHEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="LUIS DOMINGUEZ VÁZQUEZ" class="rounded"> <span class="text-sm">LUIS DOMINGUEZ VÁZQUEZ</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="MARIO HIDALGO CARRILLO" class="rounded"> <span class="text-sm">MARIO HIDALGO CARRILLO</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="MIGUEL ÁNGEL REDONDO GIL" class="rounded"> <span class="text-sm">MIGUEL ÁNGEL REDONDO GIL</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="RAÚL TOMÁS CABALLERO FARIÑA" class="rounded"> <span class="text-sm">RAÚL TOMÁS CABALLERO FARIÑA</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="SALVADOR TUR BRINES" class="rounded"> <span class="text-sm">SALVADOR TUR BRINES</span></label>
-          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="SERGIO JIMÉNEZ ARIAS" class="rounded"> <span class="text-sm">SERGIO JIMÉNEZ ARIAS</span></label>
-        </div>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Historial de Partes</h2>
+        <p class="text-sm text-slate-500">Consulta de actuaciones agrupadas cronológicamente por año y mes</p>
       </div>
 
-      <!-- Observaciones -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700">Nota / Observaciones</label>
-        <textarea id="observaciones" rows="3" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm"></textarea>
-      </div>
-
-      <!-- Botón Envío -->
-      <div>
-        <button type="submit" id="btnEnviar" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-200">
-          Guardar y Enviar Parte
+      <!-- Filtros rápidos -->
+      <div class="flex items-center gap-3">
+        <input type="text" id="busquedaInput" oninput="filtrarPartes()" placeholder="Buscar por acto, tipo..." class="text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-huelva-600 w-64 shadow-sm">
+        <button onclick="cargarPartes()" class="p-2 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-lg hover:bg-slate-50 transition" title="Refrescar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
       </div>
-    </form>
+    </div>
+
+    <!-- Contenedor dinámico donde se inyectan los registros agrupados -->
+    <div id="contenedorPartes" class="mt-8 space-y-10">
+      <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+        <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+        <p class="text-sm text-slate-500 font-medium">Cargando partes de trabajo registrados...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: FORMULARIO DE ALTA -->
+  <div id="modalFormulario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden border border-slate-100 flex flex-col max-h-[92vh]">
+      
+      <!-- Encabezado Modal -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <span class="p-2 bg-huelva-100 text-huelva-800 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </span>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Nuevo Parte de Trabajo</h3>
+            <p class="text-xs text-slate-500">Rellena la información del acto y asistencia del personal</p>
+          </div>
+        </div>
+        <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo del Formulario (con scroll interno) -->
+      <form id="parteForm" class="p-6 overflow-y-auto space-y-6">
+        
+        <!-- Acto y Fecha -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">1. Información del Acto</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha del Acto *</label>
+              <input type="date" id="fechaActo" name="fechaActo" required class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Acto *</label>
+              <input type="text" id="nombreActo" name="nombreActo" placeholder="Ej. Concierto de Primavera" required class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Servicio</label>
+              <select id="tipo" name="tipo" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
+                <option value="Dedicación">Dedicación</option>
+                <option value="Horas Disponibilidad">Horas Disponibilidad</option>
+                <option value="Disponibilidad Cargo Dedicación">Disponibilidad Cargo Dedicación</option>
+                <option value="Acto de mañana">Acto de mañana</option>
+                <option value="Ensayo de Mañana">Ensayo de Mañana</option>
+                <option value="Horas Extras">Horas Extras</option>
+                <option value="Descanso">Descanso</option>
+                <option value="Pendiente solicitar">Pendiente solicitar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo</label>
+              <select id="motivo" name="motivo" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
+                <option value="2º Acto Disponibilidad">2º Acto Disponibilidad</option>
+                <option value="Más de 30 Días">Más de 30 Días</option>
+                <option value="Menos de 30 Días">Menos de 30 Días</option>
+                <option value="Acto de mañana">Acto de mañana</option>
+                <option value="Actuación confirmada en horario nocturno">Actuación confirmada en horario nocturno</option>
+                <option value="Actuación Cruz Roja">Actuación Cruz Roja</option>
+                <option value="Agotada Bolsa Dedicación">Agotada Bolsa Dedicación</option>
+                <option value="Aviso menos 15 Días">Aviso menos 15 Días</option>
+                <option value="Aviso menos de 72 horas">Aviso menos de 72 horas</option>
+                <option value="Concierto">Concierto</option>
+                <option value="Prueba sonido">Prueba sonido</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horarios -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">2. Horarios y Cómputo</h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Inicio</label>
+              <input type="time" id="horaInicio" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Fin</label>
+              <input type="time" id="horaFin" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Dedicación</label>
+              <input type="text" id="horasDedicacion" placeholder="24:00" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Ordinarias</label>
+              <input type="text" id="horasOrdinarias" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Festivas</label>
+              <input type="text" id="horasFestivas" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Nocturnas</label>
+              <input type="text" id="horasNocturnas" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Fest/Noct</label>
+              <input type="text" id="horasFestNoct" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Enviado RRHH</label>
+              <select id="enviadoPersonal" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+                <option value="No">No</option>
+                <option value="Si">Si</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componentes Asistentes -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">3. Componentes Asistentes</h4>
+              <p class="text-xs text-slate-500">Listado nominal de músicos participantes</p>
+            </div>
+            <label class="inline-flex items-center space-x-2 text-xs font-semibold text-huelva-700 bg-huelva-50 px-2.5 py-1.5 rounded-md cursor-pointer hover:bg-huelva-100 transition">
+              <input type="checkbox" id="checkTodos" checked onchange="alternarTodos(this)" class="rounded text-huelva-700 focus:ring-huelva-600">
+              <span>Marcar / Desmarcar todos</span>
+            </label>
+          </div>
+
+          <!-- Listado Completo Visible -->
+          <div id="listaComponentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 border border-slate-200 p-4 rounded-xl bg-slate-50">
+            <!-- Inyectados por script o fijos -->
+          </div>
+        </div>
+
+        <!-- Observaciones -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones</label>
+          <textarea id="observaciones" rows="2" placeholder="Incidencias, sustituciones, notas del director..." class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border"></textarea>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
+          <button type="button" onclick="cerrarModal()" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-slate-300 transition">Cancelar</button>
+          <button type="submit" id="btnEnviar" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition flex items-center">
+            <span>Guardar Parte</span>
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
+  <!-- MODAL: DETALLES DEL PARTE Y VISTA OFICIAL -->
+  <div id="modalDetalle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+      
+      <!-- Cabecera del Detalle -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900" id="detTituloModal">Detalle de Parte de Trabajo</h3>
+          <p class="text-xs text-slate-500">Consulta completa y generación de documento oficial en PDF</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="descargarPDFParte()" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Descargar PDF
+          </button>
+          <button onclick="cerrarDetalle()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200/60 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor scrollable con el formato de la plantilla oficial -->
+      <div class="p-4 sm:p-8 overflow-y-auto bg-slate-100 flex justify-center">
+        <!-- Plantilla exacta del documento de Asistencia -->
+        <div id="plantillaPDF" class="bg-white p-6 sm:p-10 rounded shadow border border-slate-200 w-full max-w-[760px] text-black text-xs font-sans">
+          
+          <!-- Encabezado Oficial -->
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h2 class="text-base font-black tracking-tight text-black">PARTE DE ASISTENCIA</h2>
+              <h3 class="text-sm font-bold text-black">Banda Municipal Huelva</h3>
+            </div>
+            <img src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-14 w-auto object-contain">
+          </div>
+
+          <!-- Recuadro Nombre del Acto -->
+          <div class="border-2 border-black py-2.5 px-4 text-center font-bold text-base mb-6 text-black" id="pdfNombreActo">
+            -
+          </div>
+
+          <!-- Metadatos de Fecha y Horario -->
+          <p class="text-xs mb-3 text-slate-800" id="pdfMetaDatos">
+            Parte de asistencia - dia: --/--/---- - Horario de: --:--h. a: --:-- h.
+          </p>
+
+          <!-- Tabla de Asistencia -->
+          <table class="w-full border-collapse border border-slate-700 text-xs mb-8">
+            <thead>
+              <tr class="bg-[#b4c7e7] text-black">
+                <th class="border border-slate-700 px-3 py-1.5 text-left font-bold w-1/2">Componente</th>
+                <th class="border border-slate-700 px-2 py-1.5 text-center font-bold w-20">Asiste</th>
+                <th class="border border-slate-700 px-3 py-1.5 text-left font-bold">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTablaCuerpo">
+              <!-- Rellenado dinámicamente -->
+            </tbody>
+          </table>
+
+          <!-- Sección de Firma -->
+          <div class="mt-8 pt-4">
+            <p class="font-bold text-xs text-black">Sergio Jiménez Arias</p>
+            <p class="text-[11px] text-slate-800">(SubDirector Banda Municipal de Música)</p>
+            <div class="h-16 flex items-end">
+              <!-- Espacio para firma futura -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT DE CONTROL Y COMUNICACIÓN -->
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVax2oENHi_foyq2N7qxzPdvtf58dhw1CtxNOiKK14TXX2cshOhCI7MqgWz1p7m-Fc/exec";
 
+    // Componentes de la plantilla
+    const PLANTILLA_COMPONENTES = [
+      "ADRIÁN DÍAZ GIRÁLDEZ", "ANA BELÉN RICO GOSÁLBEZ", "ANTONIO CARRIÓN MARTÍN",
+      "ANTONIO J. ARIAS DOMÍNGUEZ", "ANTONIO LEÓN RASTROJO", "ANTONIO MOYA MORENO",
+      "CONCEPCIÓN LANUZA TORTOSA", "CRISTÓBAL GÁLVEZ PALMA", "DANIEL SANCHEZ MOGUEL",
+      "FERNANDO MARTÍN RIVERA", "FERNANDO MÉNDEZ SANTOS", "FRANCISCO A. DE LA POZA CURIEL",
+      "JAVIER SERRA ALTUR", "JOSÉ CARLOS PULIDO DOMÍNGUEZ", "JOSÉ SÁNCHEZ MOGUEL",
+      "JUAN ANTONIO GARCÍA DELGADO", "JUAN ANTONIO SERRANO COSTA", "JUAN BAUTISTA DOMINGUEZ BANDA",
+      "JULIO DÍAZ SÁNCHEZ", "LUIS DOMINGUEZ VÁZQUEZ", "MARIO HIDALGO CARRILLO",
+      "MIGUEL ÁNGEL REDONDO GIL", "RAÚL TOMÁS CABALLERO FARIÑA", "SALVADOR TUR BRINES",
+      "SERGIO JIMÉNEZ ARIAS"
+    ];
+
+    let partesRegistrados = [];
+
+    // 1. Reloj en tiempo real
+    function actualizarReloj() {
+      const ahora = new Date();
+      const opciones = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+      const fechaTxt = ahora.toLocaleDateString('es-ES', opciones);
+      const horas = String(ahora.getHours()).padStart(2, '0');
+      const minutos = String(ahora.getMinutes()).padStart(2, '0');
+      
+      document.getElementById('liveClock').textContent = `${fechaTxt} - ${horas}:${minutos} horas`;
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    // 2. Renderizar componentes en el formulario
+    function renderizarComponentes() {
+      const contenedor = document.getElementById('listaComponentes');
+      contenedor.innerHTML = PLANTILLA_COMPONENTES.map(nombre => `
+        <label class="flex items-center space-x-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer border border-transparent hover:border-slate-200">
+          <input type="checkbox" name="componente" value="${nombre}" checked class="componente-check rounded text-huelva-700 focus:ring-huelva-600">
+          <span class="text-xs font-medium text-slate-800 leading-tight">${nombre}</span>
+        </label>
+      `).join('');
+    }
+
+    function alternarTodos(masterCheckbox) {
+      const checkboxes = document.querySelectorAll('.componente-check');
+      checkboxes.forEach(cb => cb.checked = masterCheckbox.checked);
+    }
+
+    // 3. Control del Modal
+    function abrirModal() {
+      document.getElementById('modalFormulario').classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalFormulario').classList.add('hidden');
+    }
+
+    // 4. Cargar y agrupar partes desde Google Sheets
+    let parteSeleccionadoActivo = null;
+
+    async function cargarPartes() {
+      const contenedor = document.getElementById('contenedorPartes');
+      contenedor.innerHTML = `
+        <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+          <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          <p class="text-sm text-slate-500 font-medium">Cargando partes...</p>
+        </div>`;
+      
+      try {
+        const respuesta = await fetch(WEB_APP_URL);
+        const data = await respuesta.json();
+        partesRegistrados = data.map((item, index) => ({ ...item, _idxOriginal: index }));
+        renderizarPartesAgrupados(partesRegistrados);
+      } catch (err) {
+        console.error("Error al cargar partes:", err);
+        contenedor.innerHTML = `
+          <div class="text-center py-12 bg-white rounded-xl border border-red-200 p-6">
+            <p class="text-sm font-semibold text-red-600">No se pudieron cargar los registros en este momento.</p>
+            <p class="text-xs text-slate-500 mt-1">Asegúrate de haber publicado la nueva versión del Apps Script con doGet().</p>
+          </div>`;
+      }
+    }
+
+    function verDetalleParte(idx) {
+      parteSeleccionadoActivo = partesRegistrados.find(p => p._idxOriginal === idx);
+      if (!parteSeleccionadoActivo) return;
+
+      const p = parteSeleccionadoActivo;
+      document.getElementById('detTituloModal').textContent = p.nombreActo || 'Detalle del Parte';
+      document.getElementById('pdfNombreActo').textContent = p.nombreActo || 'Acto sin título';
+      
+      // Fecha en formato dd/mm/aaaa
+      let fechaFormatted = p.fechaActo;
+      if (p.fechaActo) {
+        const d = new Date(p.fechaActo);
+        if (!isNaN(d.getTime())) {
+          fechaFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+      }
+      
+      const hIni = limpiarHora(p.horaInicio);
+      const hFin = limpiarHora(p.horaFin);
+      document.getElementById('pdfMetaDatos').textContent = `Parte de asistencia - dia: ${fechaFormatted} - Horario de: ${hIni}h. a: ${hFin} h.`;
+
+      // Comprobar asistentes
+      const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase());
+      const cuerpoTabla = document.getElementById('pdfTablaCuerpo');
+      cuerpoTabla.innerHTML = "";
+
+      PLANTILLA_COMPONENTES.forEach(nombre => {
+        const asiste = listaAsistentes.includes(nombre.toUpperCase());
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 border-b border-slate-300";
+
+        if (asiste) {
+          tr.innerHTML = `
+            <td class="border border-slate-400 px-3 py-1 font-medium text-emerald-800">${nombre}</td>
+            <td class="border border-slate-400 px-2 py-1 text-center font-bold text-emerald-700">Si</td>
+            <td class="border border-slate-400 px-3 py-1 text-slate-600"></td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td class="border border-slate-400 px-3 py-1 font-bold text-red-600">${nombre}</td>
+            <td class="border border-slate-400 px-2 py-1 text-center font-bold text-red-600">No</td>
+            <td class="border border-slate-400 px-3 py-1 text-slate-700 text-[11px] italic">Ausencia</td>
+          `;
+        }
+        cuerpoTabla.appendChild(tr);
+      });
+
+      document.getElementById('modalDetalle').classList.remove('hidden');
+    }
+
+    function cerrarDetalle() {
+      document.getElementById('modalDetalle').classList.add('hidden');
+      parteSeleccionadoActivo = null;
+    }
+
+    function descargarPDFParte() {
+      if (!parteSeleccionadoActivo) return;
+      const elemento = document.getElementById('plantillaPDF');
+      const nombreLimpio = (parteSeleccionadoActivo.nombreActo || 'Parte').replace(/\s+/g, '_');
+      
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Parte_${nombreLimpio}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(elemento).save();
+    }
+
+    function limpiarHora(valorHora) {
+      if (!valorHora) return "--:--";
+      if (typeof valorHora === "string") {
+        if (valorHora.includes("T")) {
+          const d = new Date(valorHora);
+          if (!isNaN(d.getTime())) {
+            const h = String(d.getUTCHours()).padStart(2, '0');
+            const m = String(d.getUTCMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+          }
+        }
+        return valorHora.substring(0, 5);
+      }
+      const d = new Date(valorHora);
+      if (!isNaN(d.getTime())) {
+        const h = String(d.getHours()).padStart(2, '0');
+        const m = String(d.getMinutes()).padStart(2, '0');
+        return `${h}:${m}`;
+      }
+      return valorHora;
+    }
+
+    function formatearFechaLegible(fechaISO) {
+      if (!fechaISO) return "Sin fecha";
+      const d = new Date(fechaISO);
+      if (isNaN(d.getTime())) return fechaISO;
+      return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderizarPartesAgrupados(partes) {
+      const contenedor = document.getElementById('contenedorPartes');
+      
+      if (!partes || partes.length === 0) {
+        contenedor.innerHTML = `
+          <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+            <p class="text-slate-500 font-medium text-sm">No hay partes de trabajo registrados aún.</p>
+          </div>`;
+        return;
+      }
+
+      // Agrupar por Año y Mes
+      const agrupados = {};
+      const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+      partes.forEach(parte => {
+        let f = new Date(parte.fechaActo);
+        let anio = !isNaN(f.getFullYear()) ? f.getFullYear() : "Sin Año";
+        let mes = !isNaN(f.getMonth()) ? mesesNombres[f.getMonth()] : "Sin Mes";
+
+        if (!agrupados[anio]) agrupados[anio] = {};
+        if (!agrupados[anio][mes]) agrupados[anio][mes] = [];
+
+        agrupados[anio][mes].push(parte);
+      });
+
+      let html = '';
+
+      Object.keys(agrupados).sort().reverse().forEach(anio => {
+        html += `<div class="space-y-6">
+          <div class="flex items-center space-x-3">
+            <span class="text-lg font-bold text-slate-900 bg-white px-3 py-1 rounded-md border border-slate-200 shadow-sm">${anio}</span>
+            <div class="h-px bg-slate-200 flex-1"></div>
+          </div>`;
+
+        Object.keys(agrupados[anio]).forEach(mes => {
+          html += `
+            <div class="space-y-3">
+              <h3 class="text-sm font-bold text-huelva-800 uppercase tracking-wider pl-1">${mes}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">`;
+
+          agrupados[anio][mes].forEach(p => {
+            const componentesArray = (p.componentes || "").split(",").filter(c => c.trim().length > 0);
+            html += `
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-huelva-600 transition cursor-pointer group">
+                <div class="flex items-start justify-between">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-huelva-50 text-huelva-700 border border-huelva-100">
+                    ${p.tipo || 'Sin tipo'}
+                  </span>
+                  <span class="text-xs font-medium text-slate-500">${formatearFechaLegible(p.fechaActo)}</span>
+                </div>
+                
+                <h4 class="font-bold text-slate-900 mt-2 text-base group-hover:text-huelva-700 transition">${p.nombreActo}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${p.motivo || 'Sin motivo especificado'}</p>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                  <span>Horario: <strong class="text-slate-800">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
+                  <span class="inline-flex items-center text-huelva-700 font-semibold">
+                    <span>${componentesArray.length} Asistentes</span>
+                    <svg class="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                  </span>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `</div></div>`;
+        });
+
+        html += `</div>`;
+      });
+
+      contenedor.innerHTML = html;
+    }
+
+    function filtrarPartes() {
+      const q = document.getElementById('busquedaInput').value.toLowerCase();
+      const filtrados = partesRegistrados.filter(p => 
+        (p.nombreActo || '').toLowerCase().includes(q) ||
+        (p.tipo || '').toLowerCase().includes(q) ||
+        (p.motivo || '').toLowerCase().includes(q)
+      );
+      renderizarPartesAgrupados(filtrados);
+    }
+
+    // 5. Envío del Formulario
     document.getElementById('parteForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      
+
       const btn = document.getElementById('btnEnviar');
       btn.disabled = true;
-      btn.innerText = "Guardando...";
+      btn.innerHTML = `<svg class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Guardando...`;
 
       const checkboxes = document.querySelectorAll('input[name="componente"]:checked');
       const componentesSeleccionados = Array.from(checkboxes).map(cb => cb.value);
@@ -186,17 +622,27 @@
         body: JSON.stringify(datos)
       })
       .then(() => {
-        alert('¡Parte guardado con éxito en Google Sheets!');
+        alert('¡Parte registrado con éxito!');
         document.getElementById('parteForm').reset();
+        document.getElementById('checkTodos').checked = true;
+        alternarTodos(document.getElementById('checkTodos'));
         btn.disabled = false;
-        btn.innerText = "Guardar y Enviar Parte";
+        btn.innerHTML = `<span>Guardar Parte</span>`;
+        cerrarModal();
+        cargarPartes(); // Recargar el listado actualizado
       })
       .catch(error => {
-        console.error('Error:', error);
+        console.error('Error al guardar:', error);
         alert('Hubo un error al guardar el parte.');
         btn.disabled = false;
-        btn.innerText = "Guardar y Enviar Parte";
+        btn.innerHTML = `<span>Guardar Parte</span>`;
       });
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderizarComponentes();
+      cargarPartes();
     });
   </script>
 </body>
