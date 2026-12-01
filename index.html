@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partes de Trabajo - Banda Municipal de Huelva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6">
+    <header class="border-b pb-4 mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">Banda Municipal de Huelva</h1>
+      <p class="text-gray-600">Nuevo Parte de Trabajo y Asistencia</p>
+    </header>
+
+    <form id="parteForm" class="space-y-6">
+      <!-- Datos Principales -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Fecha del Acto</label>
+          <input type="date" id="fechaActo" name="fechaActo" required class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Nombre del Acto</label>
+          <input type="text" id="nombreActo" name="nombreActo" placeholder="Ej. Concierto de Primavera" required class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Tipo</label>
+          <select id="tipo" name="tipo" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+            <option value="Dedicación">Dedicación</option>
+            <option value="Horas Disponibilidad">Horas Disponibilidad</option>
+            <option value="Disponibilidad Cargo Dedicación">Disponibilidad Cargo Dedicación</option>
+            <option value="Acto de mañana">Acto de mañana</option>
+            <option value="Ensayo de Mañana">Ensayo de Mañana</option>
+            <option value="Horas Extras">Horas Extras</option>
+            <option value="Descanso">Descanso</option>
+            <option value="Pendiente solicitar">Pendiente solicitar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Motivo</label>
+          <select id="motivo" name="motivo" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm">
+            <option value="2º Acto Disponibilidad">2º Acto Disponibilidad</option>
+            <option value="Más de 30 Días">Más de 30 Días</option>
+            <option value="Menos de 30 Días">Menos de 30 Días</option>
+            <option value="Acto de mañana">Acto de mañana</option>
+            <option value="Actuación confirmada en horario nocturno">Actuación confirmada en horario nocturno</option>
+            <option value="Actuación Cruz Roja">Actuación Cruz Roja</option>
+            <option value="Agotada Bolsa Dedicación">Agotada Bolsa Dedicación</option>
+            <option value="Aviso menos 15 Días">Aviso menos 15 Días</option>
+            <option value="Aviso menos de 72 horas">Aviso menos de 72 horas</option>
+            <option value="Concierto">Concierto</option>
+            <option value="Prueba sonido">Prueba sonido</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Horarios -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-lg">
+        <div>
+          <label class="block text-xs font-medium text-gray-700">Hora Inicio</label>
+          <input type="time" id="horaInicio" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">Hora Fin</label>
+          <input type="time" id="horaFin" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">H. Dedicación</label>
+          <input type="text" id="horasDedicacion" placeholder="24:00" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">H. Ordinarias</label>
+          <input type="text" id="horasOrdinarias" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">H. Festivas</label>
+          <input type="text" id="horasFestivas" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">H. Nocturnas</label>
+          <input type="text" id="horasNocturnas" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">H. Fest/Noct</label>
+          <input type="text" id="horasFestNoct" placeholder="hh:mm" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700">Enviado Personal</label>
+          <select id="enviadoPersonal" class="mt-1 block w-full rounded-md border-gray-300 p-1 border">
+            <option value="No">No</option>
+            <option value="Si">Si</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listado de Componentes (Asistencia) -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Componentes Asistentes:</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto border p-3 rounded-md bg-gray-50">
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ADRIÁN DÍAZ GIRÁLDEZ" class="rounded"> <span class="text-sm">ADRIÁN DÍAZ GIRÁLDEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANA BELÉN RICO GOSÁLBEZ" class="rounded"> <span class="text-sm">ANA BELÉN RICO GOSÁLBEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO CARRIÓN MARTÍN" class="rounded"> <span class="text-sm">ANTONIO CARRIÓN MARTÍN</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO J. ARIAS DOMÍNGUEZ" class="rounded"> <span class="text-sm">ANTONIO J. ARIAS DOMÍNGUEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO LEÓN RASTROJO" class="rounded"> <span class="text-sm">ANTONIO LEÓN RASTROJO</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="ANTONIO MOYA MORENO" class="rounded"> <span class="text-sm">ANTONIO MOYA MORENO</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="CONCEPCIÓN LANUZA TORTOSA" class="rounded"> <span class="text-sm">CONCEPCIÓN LANUZA TORTOSA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="CRISTÓBAL GÁLVEZ PALMA" class="rounded"> <span class="text-sm">CRISTÓBAL GÁLVEZ PALMA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="DANIEL SANCHEZ MOGUEL" class="rounded"> <span class="text-sm">DANIEL SANCHEZ MOGUEL</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FERNANDO MARTÍN RIVERA" class="rounded"> <span class="text-sm">FERNANDO MARTÍN RIVERA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FERNANDO MÉNDEZ SANTOS" class="rounded"> <span class="text-sm">FERNANDO MÉNDEZ SANTOS</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="FRANCISCO A. DE LA POZA CURIEL" class="rounded"> <span class="text-sm">FRANCISCO A. DE LA POZA CURIEL</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JAVIER SERRA ALTUR" class="rounded"> <span class="text-sm">JAVIER SERRA ALTUR</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JOSÉ CARLOS PULIDO DOMÍNGUEZ" class="rounded"> <span class="text-sm">JOSÉ CARLOS PULIDO DOMÍNGUEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JOSÉ SÁNCHEZ MOGUEL" class="rounded"> <span class="text-sm">JOSÉ SÁNCHEZ MOGUEL</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN ANTONIO GARCÍA DELGADO" class="rounded"> <span class="text-sm">JUAN ANTONIO GARCÍA DELGADO</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN ANTONIO SERRANO COSTA" class="rounded"> <span class="text-sm">JUAN ANTONIO SERRANO COSTA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JUAN BAUTISTA DOMINGUEZ BANDA" class="rounded"> <span class="text-sm">JUAN BAUTISTA DOMINGUEZ BANDA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="JULIO DÍAZ SÁNCHEZ" class="rounded"> <span class="text-sm">JULIO DÍAZ SÁNCHEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="LUIS DOMINGUEZ VÁZQUEZ" class="rounded"> <span class="text-sm">LUIS DOMINGUEZ VÁZQUEZ</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="MARIO HIDALGO CARRILLO" class="rounded"> <span class="text-sm">MARIO HIDALGO CARRILLO</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="MIGUEL ÁNGEL REDONDO GIL" class="rounded"> <span class="text-sm">MIGUEL ÁNGEL REDONDO GIL</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="RAÚL TOMÁS CABALLERO FARIÑA" class="rounded"> <span class="text-sm">RAÚL TOMÁS CABALLERO FARIÑA</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="SALVADOR TUR BRINES" class="rounded"> <span class="text-sm">SALVADOR TUR BRINES</span></label>
+          <label class="flex items-center space-x-2"><input type="checkbox" name="componente" value="SERGIO JIMÉNEZ ARIAS" class="rounded"> <span class="text-sm">SERGIO JIMÉNEZ ARIAS</span></label>
+        </div>
+      </div>
+
+      <!-- Observaciones -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Nota / Observaciones</label>
+        <textarea id="observaciones" rows="3" class="mt-1 block w-full rounded-md border-gray-300 p-2 border shadow-sm"></textarea>
+      </div>
+
+      <!-- Botón Envío -->
+      <div>
+        <button type="submit" id="btnEnviar" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-200">
+          Guardar y Enviar Parte
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVax2oENHi_foyq2N7qxzPdvtf58dhw1CtxNOiKK14TXX2cshOhCI7MqgWz1p7m-Fc/exec";
+
+    document.getElementById('parteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const btn = document.getElementById('btnEnviar');
+      btn.disabled = true;
+      btn.innerText = "Guardando...";
+
+      const checkboxes = document.querySelectorAll('input[name="componente"]:checked');
+      const componentesSeleccionados = Array.from(checkboxes).map(cb => cb.value);
+
+      const datos = {
+        fechaActo: document.getElementById('fechaActo').value,
+        nombreActo: document.getElementById('nombreActo').value,
+        tipo: document.getElementById('tipo').value,
+        motivo: document.getElementById('motivo').value,
+        horaInicio: document.getElementById('horaInicio').value,
+        horaFin: document.getElementById('horaFin').value,
+        horasDedicacion: document.getElementById('horasDedicacion').value,
+        horasOrdinarias: document.getElementById('horasOrdinarias').value,
+        horasFestivas: document.getElementById('horasFestivas').value,
+        horasNocturnas: document.getElementById('horasNocturnas').value,
+        horasFestNoct: document.getElementById('horasFestNoct').value,
+        componentes: componentesSeleccionados,
+        enviadoPersonal: document.getElementById('enviadoPersonal').value,
+        observaciones: document.getElementById('observaciones').value
+      };
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      })
+      .then(() => {
+        alert('¡Parte guardado con éxito en Google Sheets!');
+        document.getElementById('parteForm').reset();
+        btn.disabled = false;
+        btn.innerText = "Guardar y Enviar Parte";
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Hubo un error al guardar el parte.');
+        btn.disabled = false;
+        btn.innerText = "Guardar y Enviar Parte";
+      });
+    });
+  </script>
+</body>
+</html>
