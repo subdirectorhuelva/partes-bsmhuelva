@@ -1599,7 +1599,23 @@
 
       const btn = document.getElementById('btnEnviar');
       btn.disabled = true;
-      btn.innerHTML = `<svg class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Guardando...`;
+
+      const overlay = document.getElementById('overlayGuardandoParte');
+      const barra = document.getElementById('barraProgresoGuardado');
+      const textoPct = document.getElementById('textoProgresoGuardado');
+      let progreso = 5;
+      barra.style.width = '5%';
+      textoPct.textContent = '5%';
+      overlay.classList.remove('hidden');
+
+      const intervaloProgreso = setInterval(() => {
+        if (progreso < 90) {
+          progreso += Math.floor(Math.random() * 12) + 5;
+          if (progreso > 90) progreso = 90;
+          barra.style.width = `${progreso}%`;
+          textoPct.textContent = `${progreso}%`;
+        }
+      }, 150);
 
       const componentesSeleccionados = [];
       const ausenciasDetalle = {};
@@ -1643,14 +1659,21 @@
         body: JSON.stringify(datos)
       })
       .then(() => {
-        alert('Parte registrado y guardado con éxito.');
-        document.getElementById('parteForm').reset();
-        btn.disabled = false;
-        btn.innerHTML = `<span>Guardar Parte</span>`;
-        cerrarModal();
-        setTimeout(cargarPartes, 800);
+        clearInterval(intervaloProgreso);
+        barra.style.width = '100%';
+        textoPct.textContent = '100%';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          document.getElementById('parteForm').reset();
+          btn.disabled = false;
+          btn.innerHTML = `<span>Guardar Parte</span>`;
+          cerrarModal();
+          setTimeout(cargarPartes, 500);
+        }, 350);
       })
       .catch(err => {
+        clearInterval(intervaloProgreso);
+        overlay.classList.add('hidden');
         console.error('Error al guardar:', err);
         alert('Error al intentar guardar el parte.');
         btn.disabled = false;
@@ -1715,6 +1738,24 @@
 
     <div id="visorPDFContainer" class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-800/90">
       <div id="visorPDFPaginas" class="inline-block min-w-full text-center"></div>
+    </div>
+  </div>
+<!-- OVERLAY: PROGRESO AL GUARDAR PARTE -->
+  <div id="overlayGuardandoParte" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[80] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center space-y-4">
+      <div class="mx-auto w-12 h-12 rounded-full bg-huelva-50 text-huelva-700 flex items-center justify-center">
+        <svg class="animate-spin h-6 w-6" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Guardando parte...</h3>
+        <p id="textoProgresoGuardado" class="text-sm font-extrabold text-huelva-700 mt-1">0%</p>
+      </div>
+      <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+        <div id="barraProgresoGuardado" class="bg-huelva-700 h-3 rounded-full transition-all duration-200" style="width: 0%"></div>
+      </div>
     </div>
   </div>
 </body>
