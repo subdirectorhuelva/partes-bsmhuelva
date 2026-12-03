@@ -29,6 +29,16 @@
         font-size: 16px !important;
       }
     }
+    /* Corrección global para inputs tipo date en iOS / Safari */
+    input[type="date"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+    }
+
     /* Bloqueo total de scroll del fondo cuando un modal está abierto */
     body.modal-abierto {
       overflow: hidden !important;
@@ -145,12 +155,12 @@
         <div>
           <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">1. Datos del Servicio</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+            <div class="min-w-0 overflow-hidden">
               <label class="flex items-center justify-between text-sm font-semibold text-slate-800 mb-1.5">
                 <span>Fecha del Acto *</span>
                 <span id="diaSemanaEtiqueta" class="text-sm font-bold text-huelva-700 uppercase"></span>
               </label>
-              <input type="date" id="fechaActo" required onchange="actualizarDiaSemana(this.value); calcularDiasPreaviso();" class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 border">
+              <input type="date" id="fechaActo" required onchange="actualizarDiaSemana(this.value); calcularDiasPreaviso();" class="w-full max-w-full min-w-0 box-border appearance-none text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 border">
             </div>
 
             <div>
@@ -380,7 +390,8 @@
     let partesRegistrados = [];
     let parteSeleccionadoActivo = null;
 
-    let tipoOpcionEnCreacion = null; // 'tipo' o 'motivo'
+    let tipoOpcionEnCreacion = null; // 'tipo', 'motivo' o 'ausencia'
+    let elementoSelectAusenciaPrevio = null;
     let valorPrevioSelect = '';
 
     function poblarSelect(selectId, opciones, valorSeleccionado = '') {
@@ -404,20 +415,41 @@
       partesRegistrados.forEach(p => {
         if (p.tipo && !LISTA_TIPOS.includes(p.tipo)) LISTA_TIPOS.push(p.tipo);
         if (p.motivo && !LISTA_MOTIVOS.includes(p.motivo)) LISTA_MOTIVOS.push(p.motivo);
+        if (p.ausencias) {
+          try {
+            if (p.ausencias.startsWith("{")) {
+              const ausObj = JSON.parse(p.ausencias);
+              Object.values(ausObj).forEach(val => {
+                if (val && !MOTIVOS_AUSENCIA.includes(val)) MOTIVOS_AUSENCIA.push(val);
+              });
+            }
+          } catch(e) {}
+        }
       });
       poblarSelect('tipo', LISTA_TIPOS, document.getElementById('tipo')?.value || 'Dedicación');
       poblarSelect('motivo', LISTA_MOTIVOS, document.getElementById('motivo')?.value || '< 30 Días');
+      actualizarTodosLosSelectsAusencia();
     }
 
-    function abrirModalCrearOpcion(campo) {
+    function abrirModalCrearOpcion(campo, selectOrigen = null) {
       tipoOpcionEnCreacion = campo;
-      const select = document.getElementById(campo);
+      elementoSelectAusenciaPrevio = selectOrigen;
+      const select = selectOrigen || document.getElementById(campo);
       valorPrevioSelect = select ? select.value : '';
 
-      const esTipo = campo === 'tipo';
-      document.getElementById('modalOpcionTitulo').textContent = esTipo ? 'Añadir Tipo de Servicio' : 'Añadir Motivo';
-      document.getElementById('modalOpcionSubtitulo').textContent = esTipo ? 'Define un nuevo tipo de servicio para los partes' : 'Define un nuevo motivo para los partes';
-      document.getElementById('modalOpcionLabel').textContent = esTipo ? 'Nombre del Tipo de Servicio' : 'Nombre del Motivo';
+      if (campo === 'tipo') {
+        document.getElementById('modalOpcionTitulo').textContent = 'Añadir Tipo de Servicio';
+        document.getElementById('modalOpcionSubtitulo').textContent = 'Define un nuevo tipo de servicio para los partes';
+        document.getElementById('modalOpcionLabel').textContent = 'Nombre del Tipo de Servicio';
+      } else if (campo === 'motivo') {
+        document.getElementById('modalOpcionTitulo').textContent = 'Añadir Motivo';
+        document.getElementById('modalOpcionSubtitulo').textContent = 'Define un nuevo motivo para los partes';
+        document.getElementById('modalOpcionLabel').textContent = 'Nombre del Motivo';
+      } else if (campo === 'ausencia') {
+        document.getElementById('modalOpcionTitulo').textContent = 'Añadir Motivo de Ausencia';
+        document.getElementById('modalOpcionSubtitulo').textContent = 'Define un nuevo motivo de falta o ausencia';
+        document.getElementById('modalOpcionLabel').textContent = 'Nombre del Motivo de Ausencia';
+      }
       
       const input = document.getElementById('modalOpcionInput');
       input.value = '';
@@ -427,7 +459,13 @@
 
     function cancelarModalOpcion() {
       document.getElementById('modalAgregarOpcion').classList.add('hidden');
-      if (tipoOpcionEnCreacion) {
+      if (tipoOpcionEnCreacion === 'ausencia') {
+        if (elementoSelectAusenciaPrevio) {
+          elementoSelectAusenciaPrevio.value = (valorPrevioSelect && valorPrevioSelect !== '__NUEVO__') 
+            ? valorPrevioSelect 
+            : (MOTIVOS_AUSENCIA[0] || 'Ausencia');
+        }
+      } else if (tipoOpcionEnCreacion) {
         const select = document.getElementById(tipoOpcionEnCreacion);
         if (select) {
           select.value = (valorPrevioSelect && valorPrevioSelect !== '__NUEVO__') 
@@ -436,6 +474,7 @@
         }
       }
       tipoOpcionEnCreacion = null;
+      elementoSelectAusenciaPrevio = null;
     }
 
     function confirmarModalOpcion() {
@@ -447,16 +486,59 @@
         return;
       }
 
+      // Guardar en la hoja de cálculo pestaña 'Desplegables'
+      guardarDesplegableEnHoja(tipoOpcionEnCreacion, nuevoValor);
+
       if (tipoOpcionEnCreacion === 'tipo') {
         if (!LISTA_TIPOS.includes(nuevoValor)) LISTA_TIPOS.push(nuevoValor);
         poblarSelect('tipo', LISTA_TIPOS, nuevoValor);
       } else if (tipoOpcionEnCreacion === 'motivo') {
         if (!LISTA_MOTIVOS.includes(nuevoValor)) LISTA_MOTIVOS.push(nuevoValor);
         poblarSelect('motivo', LISTA_MOTIVOS, nuevoValor);
+      } else if (tipoOpcionEnCreacion === 'ausencia') {
+        if (!MOTIVOS_AUSENCIA.includes(nuevoValor)) MOTIVOS_AUSENCIA.push(nuevoValor);
+        actualizarTodosLosSelectsAusencia(nuevoValor);
       }
 
       document.getElementById('modalAgregarOpcion').classList.add('hidden');
       tipoOpcionEnCreacion = null;
+      elementoSelectAusenciaPrevio = null;
+    }
+
+    function guardarDesplegableEnHoja(categoria, valor) {
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accion: 'agregar_desplegable',
+          categoria: categoria, // 'tipo', 'motivo' o 'ausencia'
+          valor: valor
+        })
+      }).catch(err => console.error("Error al persistir desplegable en Sheets:", err));
+    }
+
+    function actualizarTodosLosSelectsAusencia(valorSeleccionado = '') {
+      const opts = [...new Set(MOTIVOS_AUSENCIA)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      let optionsHTML = `<option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>`;
+      optionsHTML += opts.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      PLANTILLA_COMPONENTES.forEach((_, i) => {
+        const s = document.getElementById(`motivoAusencia_${i}`);
+        if (s) {
+          const valActual = (s === elementoSelectAusenciaPrevio && valorSeleccionado) ? valorSeleccionado : s.value;
+          s.innerHTML = optionsHTML;
+          if (valActual && opts.includes(valActual)) s.value = valActual;
+          else if (valorSeleccionado && opts.includes(valorSeleccionado) && s === elementoSelectAusenciaPrevio) s.value = valorSeleccionado;
+          else s.value = opts[0] || 'Ausencia';
+        }
+      });
+    }
+
+    function verificarAgregarAusencia(select) {
+      if (select.value === '__NUEVO__') {
+        abrirModalCrearOpcion('ausencia', select);
+      }
     }
 
     function agregarNuevoTipo() {
@@ -503,8 +585,9 @@
             <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
           </label>
           <div id="boxMotivo_${i}" class="hidden mt-1 pl-7">
-            <select id="motivoAusencia_${i}" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
-              ${MOTIVOS_AUSENCIA.map(m => `<option value="${m}">${m}</option>`).join('')}
+            <select id="motivoAusencia_${i}" onchange="verificarAgregarAusencia(this)" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
+              <option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>
+              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}">${m}</option>`).join('')}
             </select>
           </div>
         </div>
