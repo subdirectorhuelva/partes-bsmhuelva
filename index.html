@@ -74,12 +74,17 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Registro de Actuaciones</h2>
-        <p class="text-sm text-slate-500">Historial completo fusionado: archivo histórico y partes en curso</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Historial de Partes</h2>
+        <p class="text-sm text-slate-500">Consulta de actuaciones agrupadas cronológicamente por año y mes</p>
       </div>
 
       <div class="flex items-center gap-3">
-        <input type="text" id="busquedaInput" oninput="filtrarPartes()" placeholder="Buscar por acto, tipo, motivo..." class="text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-64 shadow-sm">
+        <div class="relative w-64">
+          <input type="text" id="busquedaInput" oninput="comprobarBtnLimpiar(); filtrarPartes();" placeholder="Buscar por acto, tipo, motivo..." class="text-sm bg-white border border-slate-300 rounded-lg pl-3 pr-8 py-2 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-full shadow-sm">
+          <button id="btnLimpiarBusqueda" type="button" onclick="limpiarBuscador()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hidden" title="Limpiar búsqueda">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
         <button onclick="cargarPartes()" class="p-2 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-lg hover:bg-slate-50 transition" title="Recargar datos">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
@@ -219,7 +224,7 @@
               <input type="text" id="horasFestNoct" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Enviado RRHH</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">¿Enviado a Personal?</label>
               <input type="hidden" id="enviadoPersonal" value="No">
               <div class="flex items-center space-x-2 mt-1">
                 <button type="button" id="btnRRHH_No" onclick="setEnviadoRRHH('No')" class="flex-1 py-1.5 text-xs font-bold rounded-lg border border-red-500 bg-red-600 text-white shadow-sm transition">NO</button>
@@ -818,22 +823,27 @@
 
           partesMes.forEach(p => {
             const numAsistentes = (p.componentes || "").split(",").filter(c => c.trim().length > 0).length;
+            const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
+            const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
             html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-350 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
                 <div>
                   <div class="flex items-start justify-between gap-2">
                     <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-huelva-50 text-huelva-700 border border-huelva-100 truncate">
                       ${p.tipo || 'Dedicación'}
                     </span>
-                    <span class="text-xs font-medium text-slate-500 shrink-0">${formatearFechaLegible(p.fechaActo)}</span>
+                    <span class="text-xs font-semibold text-slate-600 shrink-0 capitalize">${fechaCompletaTarjeta}</span>
                   </div>
                   
                   <h4 class="font-bold text-slate-900 mt-2 text-base group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
                   <p class="text-xs text-slate-500 mt-1 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-                  <span>Horario: <strong class="text-slate-800">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
+                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Horario: <strong class="text-slate-800">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
+                  </span>
                   <span class="inline-flex items-center text-huelva-700 font-bold shrink-0">
                     <span>${numAsistentes} Asistentes</span>
                     <svg class="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
@@ -856,6 +866,23 @@
       });
 
       contenedor.innerHTML = html;
+    }
+
+    function comprobarBtnLimpiar() {
+      const input = document.getElementById('busquedaInput');
+      const btn = document.getElementById('btnLimpiarBusqueda');
+      if (btn) {
+        if (input.value.trim().length > 0) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+      }
+    }
+
+    function limpiarBuscador() {
+      const input = document.getElementById('busquedaInput');
+      input.value = '';
+      comprobarBtnLimpiar();
+      filtrarPartes();
+      input.focus();
     }
 
     function filtrarPartes() {
