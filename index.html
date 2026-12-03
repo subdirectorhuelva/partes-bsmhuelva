@@ -109,7 +109,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
           </span>
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Cumplimentar Nuevo Parte</h3>
+            <h3 class="text-lg font-bold text-slate-900">Nuevo Parte</h3>
             <p class="text-xs text-slate-500">Introduce los horarios, asistencia nominal y conceptos</p>
           </div>
         </div>
@@ -158,34 +158,13 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Servicio</label>
-              <select id="tipo" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
-                <option value="Acto de mañana">Acto de mañana</option>
-                <option value="Dedicación">Dedicación</option>
-                <option value="Descanso">Descanso</option>
-                <option value="Disponibilidad Cargo Dedicación">Disponibilidad Cargo Dedicación</option>
-                <option value="Ensayo de Mañana">Ensayo de Mañana</option>
-                <option value="Horas Disponibilidad">Horas Disponibilidad</option>
-                <option value="Horas Extras">Horas Extras</option>
-                <option value="Pendiente solicitar">Pendiente solicitar</option>
+              <select id="tipo" onchange="verificarAgregarTipo(this)" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
               </select>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo</label>
-              <select id="motivo" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
-                <option value="< 30 Días">< 30 Días</option>
-                <option value="> 30 Dias">> 30 Días</option>
-                <option value="2º Acto Disponibilidad">2º Acto Disponibilidad</option>
-                <option value="Acto de mañana">Acto de mañana</option>
-                <option value="Actuación confirmada en horario nocturno">Actuación confirmada en horario nocturno</option>
-                <option value="Actuación Cruz Roja">Actuación Cruz Roja</option>
-                <option value="Agotada Bolsa Dedicación">Agotada Bolsa Dedicación</option>
-                <option value="Aviso menos de 72 horas">Aviso menos de 72 horas</option>
-                <option value="Concierto Cruz roja en clave por la vida">Concierto Cruz roja en clave por la vida</option>
-                <option value="Dentro de bolsa de dedicación">Dentro de bolsa de dedicación</option>
-                <option value="Ensayo de mañana">Ensayo de mañana</option>
-                <option value="Festivo Fuera Reglamento">Festivo Fuera Reglamento</option>
-                <option value="Festivo Reglamento">Festivo Reglamento</option>
+              <select id="motivo" onchange="verificarAgregarMotivo(this)" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
               </select>
             </div>
           </div>
@@ -364,8 +343,120 @@
       "Compensación", "Permiso ejército", "Jubilado", "Voluntario"
     ];
 
+    let LISTA_TIPOS = [
+      "Acto de mañana", "Dedicación", "Descanso", "Disponibilidad Cargo Dedicación",
+      "Ensayo de Mañana", "Horas Disponibilidad", "Horas Extras", "Pendiente solicitar"
+    ];
+
+    let LISTA_MOTIVOS = [
+      "< 30 Días", "> 30 Dias", "2º Acto Disponibilidad", "Acto de mañana",
+      "Actuación confirmada en horario nocturno", "Actuación Cruz Roja",
+      "Agotada Bolsa Dedicación", "Aviso menos de 72 horas",
+      "Concierto Cruz roja en clave por la vida", "Dentro de bolsa de dedicación",
+      "Ensayo de mañana", "Festivo Fuera Reglamento", "Festivo Reglamento"
+    ];
+
     let partesRegistrados = [];
     let parteSeleccionadoActivo = null;
+
+    let tipoOpcionEnCreacion = null; // 'tipo' o 'motivo'
+    let valorPrevioSelect = '';
+
+    function poblarSelect(selectId, opciones, valorSeleccionado = '') {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      const opts = [...new Set(opciones)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      
+      // "+ Añadir nuevo..." al principio del listado
+      let html = `<option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nuevo...</option>`;
+      html += opts.map(op => `<option value="${op}" ${op === valorSeleccionado ? 'selected' : ''}>${op}</option>`).join('');
+      select.innerHTML = html;
+
+      if (valorSeleccionado && opts.includes(valorSeleccionado)) {
+        select.value = valorSeleccionado;
+      } else if (!valorSeleccionado && opts.length > 0) {
+        select.value = opts[0];
+      }
+    }
+
+    function sincronizarListasDesdeDatos() {
+      partesRegistrados.forEach(p => {
+        if (p.tipo && !LISTA_TIPOS.includes(p.tipo)) LISTA_TIPOS.push(p.tipo);
+        if (p.motivo && !LISTA_MOTIVOS.includes(p.motivo)) LISTA_MOTIVOS.push(p.motivo);
+      });
+      poblarSelect('tipo', LISTA_TIPOS, document.getElementById('tipo')?.value || 'Dedicación');
+      poblarSelect('motivo', LISTA_MOTIVOS, document.getElementById('motivo')?.value || '< 30 Días');
+    }
+
+    function abrirModalCrearOpcion(campo) {
+      tipoOpcionEnCreacion = campo;
+      const select = document.getElementById(campo);
+      valorPrevioSelect = select ? select.value : '';
+
+      const esTipo = campo === 'tipo';
+      document.getElementById('modalOpcionTitulo').textContent = esTipo ? 'Añadir Tipo de Servicio' : 'Añadir Motivo';
+      document.getElementById('modalOpcionSubtitulo').textContent = esTipo ? 'Define un nuevo tipo de servicio para los partes' : 'Define un nuevo motivo para los partes';
+      document.getElementById('modalOpcionLabel').textContent = esTipo ? 'Nombre del Tipo de Servicio' : 'Nombre del Motivo';
+      
+      const input = document.getElementById('modalOpcionInput');
+      input.value = '';
+      document.getElementById('modalAgregarOpcion').classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function cancelarModalOpcion() {
+      document.getElementById('modalAgregarOpcion').classList.add('hidden');
+      if (tipoOpcionEnCreacion) {
+        const select = document.getElementById(tipoOpcionEnCreacion);
+        if (select) {
+          select.value = (valorPrevioSelect && valorPrevioSelect !== '__NUEVO__') 
+            ? valorPrevioSelect 
+            : (tipoOpcionEnCreacion === 'tipo' ? (LISTA_TIPOS[0] || '') : (LISTA_MOTIVOS[0] || ''));
+        }
+      }
+      tipoOpcionEnCreacion = null;
+    }
+
+    function confirmarModalOpcion() {
+      const input = document.getElementById('modalOpcionInput');
+      const nuevoValor = input.value.trim();
+
+      if (!nuevoValor) {
+        input.focus();
+        return;
+      }
+
+      if (tipoOpcionEnCreacion === 'tipo') {
+        if (!LISTA_TIPOS.includes(nuevoValor)) LISTA_TIPOS.push(nuevoValor);
+        poblarSelect('tipo', LISTA_TIPOS, nuevoValor);
+      } else if (tipoOpcionEnCreacion === 'motivo') {
+        if (!LISTA_MOTIVOS.includes(nuevoValor)) LISTA_MOTIVOS.push(nuevoValor);
+        poblarSelect('motivo', LISTA_MOTIVOS, nuevoValor);
+      }
+
+      document.getElementById('modalAgregarOpcion').classList.add('hidden');
+      tipoOpcionEnCreacion = null;
+    }
+
+    function agregarNuevoTipo() {
+      abrirModalCrearOpcion('tipo');
+    }
+
+    function verificarAgregarTipo(select) {
+      if (select.value === '__NUEVO__') {
+        abrirModalCrearOpcion('tipo');
+      }
+    }
+
+    function agregarNuevoMotivo() {
+      abrirModalCrearOpcion('motivo');
+    }
+
+    function verificarAgregarMotivo(select) {
+      if (select.value === '__NUEVO__') {
+        abrirModalCrearOpcion('motivo');
+      }
+    }
 
     // Reloj dinámico
     function actualizarReloj() {
@@ -518,9 +609,8 @@
     function alternarMenuActos() {
       const drop = document.getElementById('dropdownActos');
       if (drop.classList.contains('hidden')) {
-        renderizarOpcionesActos(document.getElementById('nombreActo').value);
+        renderizarOpcionesActos(''); // Muestra la lista completa con todos los actos registrados
         drop.classList.remove('hidden');
-        document.getElementById('nombreActo').focus();
       } else {
         drop.classList.add('hidden');
       }
@@ -663,6 +753,7 @@
         const res = await fetch(WEB_APP_URL);
         const data = await res.json();
         partesRegistrados = (Array.isArray(data) ? data : []).map((item, idx) => ({ ...item, _idxOriginal: idx }));
+        sincronizarListasDesdeDatos();
         renderizarPartesAgrupados(partesRegistrados);
       } catch (err) {
         console.error("Error al cargar partes:", err);
@@ -1271,9 +1362,37 @@
 
     // Inicio
     window.addEventListener('DOMContentLoaded', () => {
+      poblarSelect('tipo', LISTA_TIPOS, 'Dedicación');
+      poblarSelect('motivo', LISTA_MOTIVOS, '< 30 Días');
       renderizarComponentes();
       cargarPartes();
     });
   </script>
+<!-- MODAL: AGREGAR NUEVA OPCIÓN (TIPO / MOTIVO) -->
+  <div id="modalAgregarOpcion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 flex flex-col space-y-4 animate-in fade-in zoom-in duration-150">
+      <div class="flex items-center space-x-3">
+        <span class="p-2 bg-huelva-100 text-huelva-800 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+        </span>
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="modalOpcionTitulo">Añadir Nueva Opción</h3>
+          <p class="text-xs text-slate-500" id="modalOpcionSubtitulo">Introduce el nombre para incorporarlo a la lista</p>
+        </div>
+      </div>
+
+      <div>
+        <label id="modalOpcionLabel" class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+        <input type="text" id="modalOpcionInput" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmarModalOpcion(); }" placeholder="Escribe el nombre aquí..." class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-2">
+        <button type="button" onclick="cancelarModalOpcion()" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="button" onclick="confirmarModalOpcion()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition">Guardar y Seleccionar</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
