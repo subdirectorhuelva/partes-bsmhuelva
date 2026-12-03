@@ -15,6 +15,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <style>
+    /* Aumento tipográfico global para iPhone y escritorio */
+    html {
+      font-size: 16.5px;
+    }
+    @media (max-width: 640px) {
+      html {
+        font-size: 17.5px; /* Texto más grande para lectura óptima en iPhone */
+      }
+      /* Previene el zoom automático de Safari en iOS manteniendo nitidez */
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    /* Bloqueo total de scroll del fondo cuando un modal está abierto */
+    body.modal-abierto {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+  </style>
+
   <script>
     tailwind.config = {
       theme: {
@@ -36,7 +57,7 @@
     }
   </script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased text-base">
 
   <!-- CABECERA PRINCIPAL -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
@@ -46,21 +67,21 @@
         <div class="flex items-center space-x-4">
           <img id="logoPrincipal" src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-12 w-auto object-contain" onerror="this.style.display='none'">
           <div class="border-l border-slate-200 pl-4 hidden sm:block">
-            <h1 class="text-base font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
-            <p class="text-xs font-semibold text-huelva-700 uppercase tracking-wider">Gestión Oficial de Partes de Trabajo</p>
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
+            <p class="text-sm font-semibold text-huelva-700 uppercase tracking-wider">Gestión Oficial de Partes de Trabajo</p>
           </div>
         </div>
 
         <div class="flex items-center space-x-6">
           <div class="text-right hidden md:block">
-            <div id="liveClock" class="text-xs font-semibold text-slate-600 capitalize">Cargando fecha...</div>
-            <span class="inline-flex items-center text-[11px] font-medium text-emerald-600">
+            <div id="liveClock" class="text-sm font-semibold text-slate-600 capitalize">Cargando fecha...</div>
+            <span class="inline-flex items-center text-xs font-medium text-emerald-600">
               <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Servidor conectado
             </span>
           </div>
 
-          <button onclick="abrirModal()" class="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition focus:ring-2 focus:ring-huelva-600">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <button onclick="abrirModal()" class="inline-flex items-center px-4 py-2.5 rounded-xl text-base font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition focus:ring-2 focus:ring-huelva-600">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
             Nuevo Parte
@@ -74,18 +95,18 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Historial de Partes</h2>
-        <p class="text-sm text-slate-500">Consulta de actuaciones agrupadas cronológicamente por año y mes</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Historial de Partes</h2>
+        <p class="text-base text-slate-600 mt-0.5">Consulta de actuaciones agrupadas cronológicamente por año y mes</p>
       </div>
 
       <div class="flex items-center gap-3">
-        <div class="relative w-64">
-          <input type="text" id="busquedaInput" oninput="comprobarBtnLimpiar(); filtrarPartes();" placeholder="Buscar por acto, tipo, motivo..." class="text-sm bg-white border border-slate-300 rounded-lg pl-3 pr-8 py-2 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-full shadow-sm">
-          <button id="btnLimpiarBusqueda" type="button" onclick="limpiarBuscador()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hidden" title="Limpiar búsqueda">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="relative w-full sm:w-72">
+          <input type="text" id="busquedaInput" oninput="comprobarBtnLimpiar(); filtrarPartes();" placeholder="Buscar por acto, tipo, motivo..." class="text-base bg-white border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-full shadow-sm">
+          <button id="btnLimpiarBusqueda" type="button" onclick="limpiarBuscador()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hidden p-1" title="Limpiar búsqueda">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-        <button onclick="cargarPartes()" class="p-2 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-lg hover:bg-slate-50 transition" title="Recargar datos">
+        <button onclick="cargarPartes()" class="p-2.5 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-xl hover:bg-slate-50 transition shrink-0 shadow-sm" title="Recargar datos">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
       </div>
@@ -106,15 +127,15 @@
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center space-x-3">
           <span class="p-2 bg-huelva-100 text-huelva-800 rounded-lg">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
           </span>
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Nuevo Parte</h3>
-            <p class="text-xs text-slate-500">Introduce los horarios, asistencia nominal y conceptos</p>
+            <h3 class="text-xl font-bold text-slate-900">Nuevo Parte</h3>
+            <p class="text-sm text-slate-500">Introduce los horarios, asistencia nominal y conceptos</p>
           </div>
         </div>
         <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200/60 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
@@ -122,49 +143,49 @@
         
         <!-- Bloque 1: Datos del Acto -->
         <div>
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">1. Datos del Servicio</h4>
+          <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">1. Datos del Servicio</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+              <label class="flex items-center justify-between text-sm font-semibold text-slate-800 mb-1.5">
                 <span>Fecha del Acto *</span>
-                <span id="diaSemanaEtiqueta" class="text-xs font-bold text-huelva-700 uppercase"></span>
+                <span id="diaSemanaEtiqueta" class="text-sm font-bold text-huelva-700 uppercase"></span>
               </label>
-              <input type="date" id="fechaActo" required onchange="actualizarDiaSemana(this.value); calcularDiasPreaviso();" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border">
+              <input type="date" id="fechaActo" required onchange="actualizarDiaSemana(this.value); calcularDiasPreaviso();" class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 border">
             </div>
 
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold text-slate-700">Fecha de Aviso</label>
-                <span id="etiquetaPreaviso" class="text-xs font-bold text-huelva-700"></span>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-sm font-semibold text-slate-800">Fecha de Aviso</label>
+                <span id="etiquetaPreaviso" class="text-sm font-bold text-huelva-700"></span>
               </div>
               <div class="grid grid-cols-3 gap-2">
-                <input type="date" id="fechaAviso" onchange="calcularDiasPreaviso()" class="col-span-2 text-sm rounded-lg border-slate-300 focus:border-huelva-600 p-2.5 border">
-                <input type="number" id="diasPreaviso" placeholder="Días" readonly class="text-sm rounded-lg border-slate-200 bg-slate-100 text-slate-600 p-2.5 border text-center font-bold" title="Días de preaviso calculados">
+                <input type="date" id="fechaAviso" onchange="calcularDiasPreaviso()" class="col-span-2 text-base rounded-xl border-slate-300 focus:border-huelva-600 p-3 border">
+                <input type="number" id="diasPreaviso" placeholder="Días" readonly class="text-base rounded-xl border-slate-200 bg-slate-100 text-slate-700 p-3 border text-center font-bold" title="Días de preaviso calculados">
               </div>
             </div>
 
             <div class="relative">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Acto *</label>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Nombre del Acto *</label>
               <div class="relative">
-                <input type="text" id="nombreActo" required placeholder="Escribe o selecciona abajo..." autocomplete="off" onfocus="mostrarMenuActos()" oninput="filtrarMenuActos()" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 pr-8 border bg-white">
-                <button type="button" onclick="alternarMenuActos()" class="absolute inset-y-0 right-0 px-2 flex items-center text-slate-400 hover:text-slate-600">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                <input type="text" id="nombreActo" required placeholder="Escribe o selecciona abajo..." autocomplete="off" onfocus="mostrarMenuActos()" oninput="filtrarMenuActos()" class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 pr-10 border bg-white">
+                <button type="button" onclick="alternarMenuActos()" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </button>
               </div>
-              <ul id="dropdownActos" class="absolute z-20 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg hidden text-xs divide-y divide-slate-100">
+              <ul id="dropdownActos" class="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl hidden text-base divide-y divide-slate-100">
                 <!-- Se rellena ordenado alfabéticamente -->
               </ul>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Servicio</label>
-              <select id="tipo" onchange="verificarAgregarTipo(this)" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Tipo de Servicio</label>
+              <select id="tipo" onchange="verificarAgregarTipo(this)" class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 border bg-white">
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo</label>
-              <select id="motivo" onchange="verificarAgregarMotivo(this)" class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-2.5 border bg-white">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Motivo</label>
+              <select id="motivo" onchange="verificarAgregarMotivo(this)" class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 focus:ring focus:ring-huelva-100 p-3 border bg-white">
               </select>
             </div>
           </div>
@@ -172,42 +193,42 @@
 
         <!-- Bloque 2: Horarios y Cómputos -->
         <div>
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">2. Horarios y Cómputo de Horas</h4>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">2. Horarios y Cómputo de Horas</h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Inicio</label>
-              <input type="time" id="horaInicio" onchange="calcularDedicacionAutomatica()" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Hora Inicio</label>
+              <input type="time" id="horaInicio" onchange="calcularDedicacionAutomatica()" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Fin</label>
-              <input type="time" id="horaFin" onchange="calcularDedicacionAutomatica()" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">Hora Fin</label>
+              <input type="time" id="horaFin" onchange="calcularDedicacionAutomatica()" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Dedicación</label>
-              <input type="text" id="horasDedicacion" placeholder="04:00" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border font-medium">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">H. Dedicación</label>
+              <input type="text" id="horasDedicacion" placeholder="04:00" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border font-semibold">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Ordinarias</label>
-              <input type="text" id="horasOrdinarias" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">H. Ordinarias</label>
+              <input type="text" id="horasOrdinarias" placeholder="hh:mm" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Festivas</label>
-              <input type="text" id="horasFestivas" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">H. Festivas</label>
+              <input type="text" id="horasFestivas" placeholder="hh:mm" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Nocturnas</label>
-              <input type="text" id="horasNocturnas" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">H. Nocturnas</label>
+              <input type="text" id="horasNocturnas" placeholder="hh:mm" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">H. Fest/Noct</label>
-              <input type="text" id="horasFestNoct" placeholder="hh:mm" class="w-full text-sm rounded-lg border-slate-300 bg-white p-2 border">
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">H. Fest/Noct</label>
+              <input type="text" id="horasFestNoct" placeholder="hh:mm" class="w-full text-base rounded-xl border-slate-300 bg-white p-2.5 border">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">¿Enviado a Personal?</label>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">¿Enviado a Personal?</label>
               <input type="hidden" id="enviadoPersonal" value="No">
               <div class="flex items-center space-x-2 mt-1">
-                <button type="button" id="btnRRHH_No" onclick="setEnviadoRRHH('No')" class="flex-1 py-1.5 text-xs font-bold rounded-lg border border-red-500 bg-red-600 text-white shadow-sm transition">NO</button>
-                <button type="button" id="btnRRHH_Si" onclick="setEnviadoRRHH('Si')" class="flex-1 py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-600 transition">SÍ</button>
+                <button type="button" id="btnRRHH_No" onclick="setEnviadoRRHH('No')" class="flex-1 py-2 text-sm font-bold rounded-xl border border-red-500 bg-red-600 text-white shadow-sm transition">NO</button>
+                <button type="button" id="btnRRHH_Si" onclick="setEnviadoRRHH('Si')" class="flex-1 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white text-slate-700 transition">SÍ</button>
               </div>
             </div>
           </div>
@@ -215,13 +236,13 @@
 
         <!-- Bloque 3: Asistencia y Justificaciones -->
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <div>
-              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">3. Asistencia de Componentes</h4>
-              <p class="text-xs text-slate-500">Marca los músicos que asisten o indica su motivo si se ausentan</p>
+              <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider">3. Asistencia de Componentes</h4>
+              <p class="text-sm text-slate-600">Marca los músicos que asisten o indica su motivo si se ausentan</p>
             </div>
-            <label class="inline-flex items-center space-x-2 text-xs font-semibold text-huelva-700 bg-huelva-50 px-2.5 py-1.5 rounded-md cursor-pointer hover:bg-huelva-100 transition">
-              <input type="checkbox" id="checkTodos" checked onchange="alternarTodos(this)" class="rounded text-huelva-700 focus:ring-huelva-600">
+            <label class="inline-flex items-center space-x-2 text-sm font-semibold text-huelva-700 bg-huelva-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-huelva-100 transition self-start sm:self-auto">
+              <input type="checkbox" id="checkTodos" checked onchange="alternarTodos(this)" class="rounded text-huelva-700 focus:ring-huelva-600 w-4 h-4">
               <span>Marcar / Desmarcar todos</span>
             </label>
           </div>
@@ -231,13 +252,13 @@
 
         <!-- Bloque 4: Observaciones -->
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones Generales</label>
-          <textarea id="observaciones" rows="2" placeholder="Incidencias generales, director invitado, repertorio..." class="w-full text-sm rounded-lg border-slate-300 focus:border-huelva-600 p-2.5 border"></textarea>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5">Observaciones Generales</label>
+          <textarea id="observaciones" rows="2" placeholder="Incidencias generales, director invitado, repertorio..." class="w-full text-base rounded-xl border-slate-300 focus:border-huelva-600 p-3 border"></textarea>
         </div>
 
         <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
-          <button type="button" onclick="cerrarModal()" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-slate-300 transition">Cancelar</button>
-          <button type="submit" id="btnEnviar" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition flex items-center">
+          <button type="button" onclick="cerrarModal()" class="px-5 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-100 border border-slate-300 transition">Cancelar</button>
+          <button type="submit" id="btnEnviar" class="px-6 py-3 rounded-xl text-base font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition flex items-center">
             <span>Guardar Parte</span>
           </button>
         </div>
@@ -281,36 +302,36 @@
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5">
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
-          <div><span class="text-slate-400 font-semibold block uppercase">Fecha</span><strong class="text-slate-800 text-sm" id="detFecha">-</strong></div>
-          <div><span class="text-slate-400 font-semibold block uppercase">Horario</span><strong class="text-slate-800 text-sm" id="detHorario">-</strong></div>
-          <div><span class="text-slate-400 font-semibold block uppercase">Preaviso</span><strong class="text-slate-800 text-sm" id="detPreaviso">-</strong></div>
-          <div><span class="text-slate-400 font-semibold block uppercase">Motivo</span><strong class="text-slate-800 text-sm" id="detMotivo">-</strong></div>
-          <div><span class="text-slate-400 font-semibold block uppercase">Naturaleza</span><strong class="text-slate-800 text-sm" id="detNaturaleza">Obligatorio</strong></div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
+          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Fecha</span><strong class="text-slate-900 text-base" id="detFecha">-</strong></div>
+          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Horario</span><strong class="text-slate-900 text-base" id="detHorario">-</strong></div>
+          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Preaviso</span><strong class="text-slate-900 text-base" id="detPreaviso">-</strong></div>
+          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Motivo</span><strong class="text-slate-900 text-base" id="detMotivo">-</strong></div>
+          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Naturaleza</span><strong class="text-slate-900 text-base" id="detNaturaleza">Obligatorio</strong></div>
         </div>
 
         <div>
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Desglose de Horas Computadas</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
-            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm"><span class="text-[11px] text-slate-500 block">Dedicación</span><strong class="text-slate-800 font-bold" id="detHDed">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm"><span class="text-[11px] text-slate-500 block">Ordinarias</span><strong class="text-slate-800 font-bold" id="detHOrd">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm"><span class="text-[11px] text-slate-500 block">Festivas</span><strong class="text-slate-800 font-bold" id="detHFest">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm"><span class="text-[11px] text-slate-500 block">Nocturnas</span><strong class="text-slate-800 font-bold" id="detHNoct">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-2.5 rounded-lg shadow-sm"><span class="text-[11px] text-slate-500 block">Fest / Noct</span><strong class="text-slate-800 font-bold" id="detHFestNoct">--:--</strong></div>
+          <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Desglose de Horas Computadas</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-sm">
+            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Dedicación</span><strong class="text-slate-900 text-base font-extrabold" id="detHDed">--:--</strong></div>
+            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Ordinarias</span><strong class="text-slate-900 text-base font-extrabold" id="detHOrd">--:--</strong></div>
+            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Festivas</span><strong class="text-slate-900 text-base font-extrabold" id="detHFest">--:--</strong></div>
+            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Nocturnas</span><strong class="text-slate-900 text-base font-extrabold" id="detHNoct">--:--</strong></div>
+            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Fest / Noct</span><strong class="text-slate-900 text-base font-extrabold" id="detHFestNoct">--:--</strong></div>
           </div>
         </div>
 
         <div>
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Observaciones</h4>
-          <p class="text-xs text-slate-700 bg-slate-50 border border-slate-200 p-3 rounded-lg" id="detObservaciones">-</p>
+          <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Observaciones</h4>
+          <p class="text-sm text-slate-800 bg-slate-50 border border-slate-200 p-3.5 rounded-xl font-medium" id="detObservaciones">-</p>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Listado Nominal de Asistencia</h4>
-            <span class="text-xs font-semibold text-huelva-700 bg-huelva-50 px-2.5 py-1 rounded" id="detResumenAsistencia">- / - Asistentes</span>
+            <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Listado Nominal de Asistencia</h4>
+            <span class="text-sm font-bold text-huelva-700 bg-huelva-50 px-3 py-1 rounded-lg" id="detResumenAsistencia">- / - Asistentes</span>
           </div>
-          <div id="detListaAsistentes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto border border-slate-200 p-3 rounded-xl bg-slate-50"></div>
+          <div id="detListaAsistentes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto border border-slate-200 p-3 rounded-xl bg-slate-50 text-sm"></div>
         </div>
       </div>
 
@@ -474,15 +495,15 @@
     function renderizarComponentes() {
       const contenedor = document.getElementById('listaComponentes');
       contenedor.innerHTML = PLANTILLA_COMPONENTES.map((nombre, i) => `
-        <div class="p-2.5 rounded-lg border border-slate-200 bg-white shadow-sm flex flex-col gap-1.5">
-          <label class="flex items-center space-x-2 cursor-pointer select-none">
+        <div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col gap-2">
+          <label class="flex items-center space-x-2.5 cursor-pointer select-none">
             <input type="checkbox" name="componente" value="${nombre}" checked 
                    onchange="toggleMotivoAusencia(${i}, this.checked)" 
-                   class="componente-check rounded text-huelva-700 focus:ring-huelva-600 h-4 w-4">
-            <span class="text-xs font-semibold text-slate-800 truncate">${nombre}</span>
+                   class="componente-check rounded text-huelva-700 focus:ring-huelva-600 h-5 w-5 shrink-0">
+            <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
           </label>
-          <div id="boxMotivo_${i}" class="hidden mt-1 pl-6">
-            <select id="motivoAusencia_${i}" class="w-full text-[11px] rounded border-slate-300 bg-red-50 text-red-700 p-1 font-medium border focus:outline-none">
+          <div id="boxMotivo_${i}" class="hidden mt-1 pl-7">
+            <select id="motivoAusencia_${i}" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
               ${MOTIVOS_AUSENCIA.map(m => `<option value="${m}">${m}</option>`).join('')}
             </select>
           </div>
@@ -643,11 +664,13 @@
       alternarTodos(document.getElementById('checkTodos'));
       document.getElementById('btnEnviar').innerHTML = `<span>Guardar Parte</span>`;
       document.getElementById('modalFormulario').classList.remove('hidden');
+      document.body.classList.add('modal-abierto');
     }
 
     function cerrarModal() {
       document.getElementById('modalFormulario').classList.add('hidden');
       document.getElementById('dropdownActos').classList.add('hidden');
+      document.body.classList.remove('modal-abierto');
       idParteEnEdicion = null;
     }
 
@@ -917,25 +940,25 @@
             const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
             const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
             html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-350 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-400 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
                 <div>
                   <div class="flex items-start justify-between gap-2">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-huelva-50 text-huelva-700 border border-huelva-100 truncate">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-huelva-50 text-huelva-800 border border-huelva-200 truncate">
                       ${p.tipo || 'Dedicación'}
                     </span>
-                    <span class="text-xs font-semibold text-slate-600 shrink-0 capitalize">${fechaCompletaTarjeta}</span>
+                    <span class="text-sm font-bold text-slate-600 shrink-0 capitalize">${fechaCompletaTarjeta}</span>
                   </div>
                   
-                  <h4 class="font-bold text-slate-900 mt-2 text-base group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
-                  <p class="text-xs text-slate-500 mt-1 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
+                  <h4 class="font-extrabold text-slate-900 mt-2.5 text-lg group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
+                  <p class="text-sm font-medium text-slate-600 mt-1 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+                <div class="mt-4 pt-3.5 border-t border-slate-200 flex items-center justify-between text-sm text-slate-700">
                   <span class="inline-flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Horario: <strong class="text-slate-800">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
+                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Horario: <strong class="text-slate-900 font-bold">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
                   </span>
-                  <span class="inline-flex items-center text-huelva-700 font-bold shrink-0">
+                  <span class="inline-flex items-center text-huelva-700 font-extrabold shrink-0">
                     <span>${numAsistentes} Asistentes</span>
                     <svg class="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                   </span>
@@ -1061,10 +1084,12 @@
 
       document.getElementById('detResumenAsistencia').textContent = `${contadorAsistentes} de ${PLANTILLA_COMPONENTES.length} componentes`;
       document.getElementById('modalDetalle').classList.remove('hidden');
+      document.body.classList.add('modal-abierto');
     }
 
     function cerrarDetalle() {
       document.getElementById('modalDetalle').classList.add('hidden');
+      document.body.classList.remove('modal-abierto');
       parteSeleccionadoActivo = null;
     }
 
