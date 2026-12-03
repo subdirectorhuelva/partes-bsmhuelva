@@ -521,7 +521,7 @@
     function actualizarTodosLosSelectsAusencia(valorSeleccionado = '') {
       const opts = [...new Set(MOTIVOS_AUSENCIA)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
       let optionsHTML = `<option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>`;
-      optionsHTML += opts.map(m => `<option value="${m}">${m}</option>`).join('');
+      optionsHTML += opts.map(m => `<option value="${m}" ${m === 'Ausencia' ? 'selected' : ''}>${m}</option>`).join('');
 
       PLANTILLA_COMPONENTES.forEach((_, i) => {
         const s = document.getElementById(`motivoAusencia_${i}`);
@@ -587,7 +587,7 @@
           <div id="boxMotivo_${i}" class="hidden mt-1 pl-7">
             <select id="motivoAusencia_${i}" onchange="verificarAgregarAusencia(this)" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
               <option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>
-              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}">${m}</option>`).join('')}
+              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}" ${m === 'Ausencia' ? 'selected' : ''}>${m}</option>`).join('')}
             </select>
           </div>
         </div>
