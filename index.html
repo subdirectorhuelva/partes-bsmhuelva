@@ -791,12 +791,14 @@
     function limpiarHora(v) {
       if (!v) return "--:--";
       var str = String(v).trim();
-      if (str.includes("T")) {
-        var d = new Date(str);
-        if (!isNaN(d.getTime())) {
-          return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        }
-      }
+      
+      // Extraer directamente HH:MM mediante expresión regular para evitar distorsiones de fecha
+      var matchISO = str.match(/T(\d{2}):(\d{2})/);
+      if (matchISO) return `${matchISO[1]}:${matchISO[2]}`;
+      
+      var matchHora = str.match(/^(\d{1,2}):(\d{2})/);
+      if (matchHora) return `${matchHora[1].padStart(2, '0')}:${matchHora[2]}`;
+      
       return str.length >= 5 ? str.substring(0, 5) : str;
     }
 
