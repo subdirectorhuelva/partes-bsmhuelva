@@ -637,13 +637,30 @@
       }
     }
 
+    function aplicarValoresPorDefectoActo(nombre) {
+      const texto = (nombre || '').trim().toLowerCase();
+      if (texto === 'ensayo desniveles' || texto === 'ensayo lazareto') {
+        const selectTipo = document.getElementById('tipo');
+        const selectMotivo = document.getElementById('motivo');
+        
+        if (selectTipo) selectTipo.value = 'Ensayo de Mañana';
+        if (selectMotivo) selectMotivo.value = 'Ensayo de mañana';
+        
+        document.getElementById('horaInicio').value = '09:30';
+        document.getElementById('horaFin').value = '13:30';
+        document.getElementById('horasDedicacion').value = '0';
+      }
+    }
+
     function filtrarMenuActos() {
       mostrarMenuActos();
+      aplicarValoresPorDefectoActo(document.getElementById('nombreActo').value);
     }
 
     function seleccionarActo(nombre) {
       document.getElementById('nombreActo').value = nombre;
       document.getElementById('dropdownActos').classList.add('hidden');
+      aplicarValoresPorDefectoActo(nombre);
     }
 
     // Cerrar el dropdown al hacer clic fuera
