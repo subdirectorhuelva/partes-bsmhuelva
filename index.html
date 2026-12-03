@@ -917,30 +917,45 @@
       });
     }
 
-    // Carga de datos remota
-    async function cargarPartes() {
+    // Carga de datos remota (con soporte silencioso sin parpadeos)
+    async function cargarPartes(silencioso = false) {
       const contenedor = document.getElementById('contenedorPartes');
-      contenedor.innerHTML = `
-        <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
-          <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-          <p class="text-sm text-slate-500 font-medium">Sincronizando con Google Sheets...</p>
-        </div>`;
-
-      try {
-        const res = await fetch(WEB_APP_URL);
-        const data = await res.json();
-        partesRegistrados = (Array.isArray(data) ? data : []).map((item, idx) => ({ ...item, _idxOriginal: idx }));
-        sincronizarListasDesdeDatos();
-        renderizarPartesAgrupados(partesRegistrados);
-      } catch (err) {
-        console.error("Error al cargar partes:", err);
+      if (!silencioso) {
         contenedor.innerHTML = `
-          <div class="text-center py-12 bg-white rounded-xl border border-red-200 p-6">
-            <p class="text-sm font-bold text-red-600">Error de conexión con la hoja de datos.</p>
-            <p class="text-xs text-slate-500 mt-1">Verifica la URL del Apps Script y los permisos de ejecución pública.</p>
+          <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+            <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            <p class="text-sm text-slate-500 font-medium">Sincronizando con Google Sheets...</p>
           </div>`;
       }
+
+      try {
+        const res = await fetch(WEB_APP_URL, { cache: 'no-store' });
+        const data = await res.json();
+        const nuevos = (Array.isArray(data) ? data : []).map((item, idx) => ({ ...item, _idxOriginal: idx }));
+
+        if (silencioso) {
+          const hashActual = JSON.stringify(partesRegistrados.map(({ _idxOriginal, ...rest }) => rest));
+          const hashNuevo = JSON.stringify(nuevos.map(({ _idxOriginal, ...rest }) => rest));
+          if (hashActual === hashNuevo) return; // Sin cambios: no parpadea ni redibuja
+        }
+
+        partesRegistrados = nuevos;
+        sincronizarListasDesdeDatos();
+        filtrarPartes();
+      } catch (err) {
+        console.error("Error al cargar partes:", err);
+        if (!silencioso) {
+          contenedor.innerHTML = `
+            <div class="text-center py-12 bg-white rounded-xl border border-red-200 p-6">
+              <p class="text-sm font-bold text-red-600">Error de conexión con la hoja de datos.</p>
+              <p class="text-xs text-slate-500 mt-1">Verifica la URL del Apps Script y los permisos de ejecución pública.</p>
+            </div>`;
+        }
+      }
     }
+
+    // Sincronización automática en segundo plano cada 20 segundos
+    setInterval(() => cargarPartes(true), 20000);
 
     function limpiarHora(v) {
       if (!v) return "--:--";
