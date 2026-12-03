@@ -792,14 +792,13 @@
       if (!v) return "--:--";
       var str = String(v).trim();
       
-      // Extraer directamente HH:MM mediante expresión regular para evitar distorsiones de fecha
-      var matchISO = str.match(/T(\d{2}):(\d{2})/);
-      if (matchISO) return `${matchISO[1]}:${matchISO[2]}`;
+      // Extrae HH:MM de cualquier formato ("09:30", "1899-12-30T09:30:00", "Sat Dec 30 1899 09:30:00")
+      var match = str.match(/(\d{1,2}):(\d{2})/);
+      if (match) {
+        return `${match[1].padStart(2, '0')}:${match[2]}`;
+      }
       
-      var matchHora = str.match(/^(\d{1,2}):(\d{2})/);
-      if (matchHora) return `${matchHora[1].padStart(2, '0')}:${matchHora[2]}`;
-      
-      return str.length >= 5 ? str.substring(0, 5) : str;
+      return "--:--";
     }
 
     function formatearFechaLegible(fechaISO) {
