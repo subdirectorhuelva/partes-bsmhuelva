@@ -699,7 +699,22 @@
       return { diaSemana: diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1), fechaFormatted };
     }
 
-    // Agrupación visual por Año y Mes
+    // Alternar visibilidad de Años y Meses tipo Acordeón
+    function toggleAcordeon(idContenido, idFlecha) {
+      const el = document.getElementById(idContenido);
+      const icon = document.getElementById(idFlecha);
+      if (!el) return;
+
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        if (icon) icon.classList.remove('rotate-180');
+      }
+    }
+
+    // Agrupación visual por Año y Mes (Descendente y Colapsable)
     function renderizarPartesAgrupados(partes) {
       const contenedor = document.getElementById('contenedorPartes');
       if (!partes || partes.length === 0) {
@@ -711,50 +726,115 @@
       }
 
       const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+      
+      // Determinar Año y Mes actual (según el reloj o fecha activa)
+      const hoy = new Date();
+      const anioActual = hoy.getFullYear().toString();
+      const mesActualIndex = hoy.getMonth();
+      const mesActualNombre = mesesNombres[mesActualIndex];
+      const hayFiltroBusqueda = (document.getElementById('busquedaInput')?.value.trim().length > 0);
+
+      // Estructura: { "2026": { 11: [partes Diciembre], 10: [partes Noviembre]... } }
       const agrupados = {};
 
       partes.forEach(parte => {
         let f = new Date(parte.fechaActo);
-        let anio = !isNaN(f.getFullYear()) ? f.getFullYear() : "Sin Año";
-        let mes = !isNaN(f.getMonth()) ? mesesNombres[f.getMonth()] : "Sin Mes";
+        let anio = !isNaN(f.getFullYear()) ? f.getFullYear().toString() : "Sin Año";
+        let mesIdx = !isNaN(f.getMonth()) ? f.getMonth() : -1;
 
         if (!agrupados[anio]) agrupados[anio] = {};
-        if (!agrupados[anio][mes]) agrupados[anio][mes] = [];
-        agrupados[anio][mes].push(parte);
+        if (!agrupados[anio][mesIdx]) agrupados[anio][mesIdx] = [];
+        agrupados[anio][mesIdx].push(parte);
       });
 
       let html = '';
-      Object.keys(agrupados).sort().reverse().forEach(anio => {
+
+      // Ordenar Años Descendente: 2027, 2026, 2025...
+      const aniosOrdenados = Object.keys(agrupados).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+
+      aniosOrdenados.forEach((anio, idxAnio) => {
+        // El año actual o si hay búsqueda se muestran desplegados
+        const esAnioAbierto = (anio === anioActual) || hayFiltroBusqueda || (idxAnio === 0 && !agrupados[anioActual]);
+        const idAnioContenido = `sec_anio_${anio}`;
+        const idAnioFlecha = `arrow_anio_${anio}`;
+
+        // Contar el total de partes de ese año
+        let totalPartesAnio = 0;
+        Object.keys(agrupados[anio]).forEach(m => totalPartesAnio += agrupados[anio][m].length);
+
         html += `
-          <div class="space-y-6">
-            <div class="flex items-center space-x-3">
-              <span class="text-lg font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-sm">${anio}</span>
-              <div class="h-px bg-slate-200 flex-1"></div>
-            </div>`;
+          <div class="space-y-4">
+            <!-- CABECERA DEL AÑO (Plegable) -->
+            <button type="button" onclick="toggleAcordeon('${idAnioContenido}', '${idAnioFlecha}')" class="w-full flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 hover:border-huelva-600 shadow-sm transition text-left group">
+              <div class="flex items-center space-x-3">
+                <span class="text-xl font-black text-slate-900 group-hover:text-huelva-700 transition">${anio}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${totalPartesAnio} partes</span>
+              </div>
+              <div class="flex items-center space-x-2 text-slate-400 group-hover:text-huelva-700">
+                <span class="text-xs font-medium hidden sm:inline">${esAnioAbierto ? 'Plegar año' : 'Desplegar año'}</span>
+                <svg id="${idAnioFlecha}" class="w-5 h-5 transform transition-transform duration-200 ${esAnioAbierto ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </button>
 
-        Object.keys(agrupados[anio]).forEach(mes => {
+            <!-- CONTENEDOR DE MESES DEL AÑO -->
+            <div id="${idAnioContenido}" class="space-y-4 ${esAnioAbierto ? '' : 'hidden'} pl-1 sm:pl-3">
+        `;
+
+        // Ordenar Meses de manera Descendente (11 = Diciembre, 10 = Noviembre, ... 0 = Enero)
+        const mesesIndicesOrdenados = Object.keys(agrupados[anio]).map(Number).sort((a, b) => b - a);
+
+        mesesIndicesOrdenados.forEach(mesIdx => {
+          const nombreMes = mesIdx >= 0 ? mesesNombres[mesIdx] : "Sin Mes";
+          const partesMes = agrupados[anio][mesIdx];
+
+          // Ordenar los partes de un mismo mes: el día más reciente primero
+          partesMes.sort((a, b) => new Date(b.fechaActo) - new Date(a.fechaActo));
+
+          // El mes se abre solo si coincide con el mes y año actual o si hay un filtro de búsqueda activo
+          const esMesAbierto = (anio === anioActual && mesIdx === mesActualIndex) || hayFiltroBusqueda;
+          const idMesContenido = `sec_mes_${anio}_${mesIdx}`;
+          const idMesFlecha = `arrow_mes_${anio}_${mesIdx}`;
+
           html += `
-            <div class="space-y-3">
-              <h3 class="text-xs font-bold text-huelva-800 uppercase tracking-wider pl-1">${mes}</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">`;
+            <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3 shadow-xs">
+              <!-- CABECERA DEL MES (Plegable) -->
+              <button type="button" onclick="toggleAcordeon('${idMesContenido}', '${idMesFlecha}')" class="w-full flex items-center justify-between text-left py-1 hover:text-huelva-700 transition group">
+                <div class="flex items-center space-x-2.5">
+                  <h3 class="text-xs font-extrabold text-huelva-900 uppercase tracking-wider group-hover:text-huelva-700">${nombreMes}</h3>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${partesMes.length}</span>
+                </div>
+                <div class="flex items-center space-x-1 text-slate-400 group-hover:text-huelva-700">
+                  <svg id="${idMesFlecha}" class="w-4 h-4 transform transition-transform duration-200 ${esMesAbierto ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </div>
+              </button>
 
-          agrupados[anio][mes].forEach(p => {
+              <!-- REJILLA DE TARJETAS DEL MES -->
+              <div id="${idMesContenido}" class="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${esMesAbierto ? '' : 'hidden'}">
+          `;
+
+          partesMes.forEach(p => {
             const numAsistentes = (p.componentes || "").split(",").filter(c => c.trim().length > 0).length;
             html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-huelva-600 transition cursor-pointer group">
-                <div class="flex items-start justify-between">
-                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-huelva-50 text-huelva-700 border border-huelva-100">
-                    ${p.tipo || 'Dedicación'}
-                  </span>
-                  <span class="text-xs font-medium text-slate-500">${formatearFechaLegible(p.fechaActo)}</span>
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-huelva-50 text-huelva-700 border border-huelva-100 truncate">
+                      ${p.tipo || 'Dedicación'}
+                    </span>
+                    <span class="text-xs font-medium text-slate-500 shrink-0">${formatearFechaLegible(p.fechaActo)}</span>
+                  </div>
+                  
+                  <h4 class="font-bold text-slate-900 mt-2 text-base group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
                 </div>
-                
-                <h4 class="font-bold text-slate-900 mt-2 text-base group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
-                <p class="text-xs text-slate-500 mt-1 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
 
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                   <span>Horario: <strong class="text-slate-800">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
-                  <span class="inline-flex items-center text-huelva-700 font-bold">
+                  <span class="inline-flex items-center text-huelva-700 font-bold shrink-0">
                     <span>${numAsistentes} Asistentes</span>
                     <svg class="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                   </span>
@@ -762,9 +842,17 @@
               </div>
             `;
           });
-          html += `</div></div>`;
+
+          html += `
+              </div>
+            </div>
+          `;
         });
-        html += `</div>`;
+
+        html += `
+            </div>
+          </div>
+        `;
       });
 
       contenedor.innerHTML = html;
