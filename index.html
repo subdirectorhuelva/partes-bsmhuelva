@@ -256,15 +256,25 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <div>
               <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider">3. Asistencia de Componentes</h4>
-              <p class="text-sm text-slate-600">Marca los músicos que asisten o indica su motivo si se ausentan</p>
+              <p class="text-sm text-slate-600">Selecciona "Si" en el selector inferior si hay alguna ausencia</p>
             </div>
-            <label class="inline-flex items-center space-x-2 text-sm font-semibold text-huelva-700 bg-huelva-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-huelva-100 transition self-start sm:self-auto">
+            <div class="flex items-center space-x-2.5 self-start sm:self-auto">
+              <span class="text-sm font-semibold text-slate-700">¿Ausencia?</span>
+              <button type="button" id="toggleAusenciaBtn" role="switch" aria-checked="false" onclick="alternarSwitchAusencia()" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-huelva-600 focus:ring-offset-2">
+                <span id="toggleAusenciaKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+              </button>
+              <span id="toggleAusenciaTexto" class="text-sm font-bold text-slate-600 w-6">No</span>
+            </div>
+          </div>
+
+          <div id="contenedorAsistenciaDetalle" class="hidden space-y-3">
+            <label class="inline-flex items-center space-x-2 text-sm font-semibold text-huelva-700 bg-huelva-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-huelva-100 transition">
               <input type="checkbox" id="checkTodos" checked onchange="alternarTodos(this)" class="rounded text-huelva-700 focus:ring-huelva-600 w-4 h-4">
               <span>Marcar / Desmarcar todos</span>
             </label>
-          </div>
 
-          <div id="listaComponentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 border border-slate-200 p-4 rounded-xl bg-slate-50"></div>
+            <div id="listaComponentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 border border-slate-200 p-4 rounded-xl bg-slate-50"></div>
+          </div>
         </div>
 
         <!-- Bloque 4: Observaciones -->
@@ -762,11 +772,47 @@
       }
     });
 
+    function setSwitchAusencia(mostrar) {
+      const btn = document.getElementById('toggleAusenciaBtn');
+      const knob = document.getElementById('toggleAusenciaKnob');
+      const texto = document.getElementById('toggleAusenciaTexto');
+      const detalle = document.getElementById('contenedorAsistenciaDetalle');
+      if (!btn || !knob || !texto || !detalle) return;
+
+      btn.setAttribute('aria-checked', mostrar ? 'true' : 'false');
+      if (mostrar) {
+        btn.classList.remove('bg-slate-300');
+        btn.classList.add('bg-huelva-700');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+        texto.textContent = 'Sí';
+        texto.classList.remove('text-slate-600');
+        texto.classList.add('text-huelva-700');
+        detalle.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-huelva-700');
+        btn.classList.add('bg-slate-300');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+        texto.textContent = 'No';
+        texto.classList.remove('text-huelva-700');
+        texto.classList.add('text-slate-600');
+        detalle.classList.add('hidden');
+      }
+    }
+
+    function alternarSwitchAusencia() {
+      const btn = document.getElementById('toggleAusenciaBtn');
+      const estaActivo = btn && btn.getAttribute('aria-checked') === 'true';
+      setSwitchAusencia(!estaActivo);
+    }
+
     function abrirModal() {
       idParteEnEdicion = null;
       document.getElementById('parteForm').reset();
       establecerFechaActual();
       setEnviadoRRHH('No');
+      setSwitchAusencia(false);
       document.getElementById('checkTodos').checked = true;
       alternarTodos(document.getElementById('checkTodos'));
       document.getElementById('btnEnviar').innerHTML = `<span>Guardar Parte</span>`;
@@ -834,6 +880,7 @@
         }
       });
 
+      setSwitchAusencia(asistentes.length < PLANTILLA_COMPONENTES.length);
       document.getElementById('btnEnviar').innerHTML = `<span>Actualizar Parte</span>`;
       cerrarDetalle();
       document.getElementById('modalFormulario').classList.remove('hidden');
