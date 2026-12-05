@@ -476,6 +476,18 @@
             <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Listado Nominal de Asistencia</h4>
             <span class="text-sm font-bold text-huelva-700 bg-huelva-50 px-3 py-1 rounded-lg" id="detResumenAsistencia">- / - Asistentes</span>
           </div>
+          <div id="detFuturoAsistenciaBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 mb-2 space-y-3">
+            <p class="text-sm font-semibold text-slate-600 italic">Pendiente de confirmar la asistencia en este parte</p>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
+              <span class="text-sm font-semibold text-slate-700">¿Desea modificar y confirmar la asistencia con antelación?</span>
+              <div class="flex items-center space-x-2 shrink-0">
+                <button type="button" id="toggleDetFuturoBtn" role="switch" aria-checked="false" onclick="alternarSwitchDetFuturo()" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-huelva-600 focus:ring-offset-2">
+                  <span id="toggleDetFuturoKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                </button>
+                <span id="toggleDetFuturoTexto" class="text-sm font-bold text-slate-600 w-6">No</span>
+              </div>
+            </div>
+          </div>
           <div id="detListaAsistentes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto border border-slate-200 p-3 rounded-xl bg-slate-50 text-sm"></div>
         </div>
       </div>
@@ -1653,11 +1665,30 @@
         } catch(e) {}
       }
 
+      const hoyDetalle = new Date();
+      hoyDetalle.setHours(0, 0, 0, 0);
+      const dActoDetalle = p.fechaActo ? new Date(p.fechaActo) : null;
+      if (dActoDetalle && !isNaN(dActoDetalle.getTime())) dActoDetalle.setHours(0, 0, 0, 0);
+      const esParteFuturo = dActoDetalle && !isNaN(dActoDetalle.getTime()) && dActoDetalle > hoyDetalle;
+
+      const plantillaVigente = PLANTILLA_COMPONENTES.filter(nombre => {
+        if (!dActoDetalle || isNaN(dActoDetalle.getTime())) return true;
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        if (info && info.fechaIncorporacion) {
+          const dInc = new Date(info.fechaIncorporacion);
+          if (!isNaN(dInc.getTime())) {
+            dInc.setHours(0, 0, 0, 0);
+            return dInc <= dActoDetalle;
+          }
+        }
+        return true;
+      });
+
       let contadorAsistentes = 0;
       const contenedorLista = document.getElementById('detListaAsistentes');
       contenedorLista.innerHTML = '';
 
-      PLANTILLA_COMPONENTES.forEach(nombre => {
+      plantillaVigente.forEach(nombre => {
         const asiste = asistentes.includes(nombre.toUpperCase());
         if (asiste) contadorAsistentes++;
         const motivoAus = ausenciasMap[nombre.toUpperCase()] || 'Ausencia';
@@ -1675,9 +1706,58 @@
         contenedorLista.appendChild(div);
       });
 
-      document.getElementById('detResumenAsistencia').textContent = `${contadorAsistentes} de ${PLANTILLA_COMPONENTES.length} componentes`;
+      document.getElementById('detResumenAsistencia').textContent = `${contadorAsistentes} de ${plantillaVigente.length} componentes`;
+
+      const boxFuturo = document.getElementById('detFuturoAsistenciaBox');
+      if (esParteFuturo) {
+        boxFuturo.classList.remove('hidden');
+        setSwitchDetFuturo(false);
+      } else {
+        boxFuturo.classList.add('hidden');
+        contenedorLista.classList.remove('hidden');
+        document.getElementById('detResumenAsistencia').classList.remove('hidden');
+      }
+
       document.getElementById('modalDetalle').classList.remove('hidden');
       document.body.classList.add('modal-abierto');
+    }
+
+    function setSwitchDetFuturo(mostrar) {
+      const btn = document.getElementById('toggleDetFuturoBtn');
+      const knob = document.getElementById('toggleDetFuturoKnob');
+      const texto = document.getElementById('toggleDetFuturoTexto');
+      const lista = document.getElementById('detListaAsistentes');
+      const resumen = document.getElementById('detResumenAsistencia');
+      if (!btn || !knob || !texto || !lista || !resumen) return;
+
+      btn.setAttribute('aria-checked', mostrar ? 'true' : 'false');
+      if (mostrar) {
+        btn.classList.remove('bg-slate-300');
+        btn.classList.add('bg-huelva-700');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+        texto.textContent = 'Sí';
+        texto.classList.remove('text-slate-600');
+        texto.classList.add('text-huelva-700');
+        lista.classList.remove('hidden');
+        resumen.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-huelva-700');
+        btn.classList.add('bg-slate-300');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+        texto.textContent = 'No';
+        texto.classList.remove('text-huelva-700');
+        texto.classList.add('text-slate-600');
+        lista.classList.add('hidden');
+        resumen.classList.add('hidden');
+      }
+    }
+
+    function alternarSwitchDetFuturo() {
+      const btn = document.getElementById('toggleDetFuturoBtn');
+      const estaActivo = btn && btn.getAttribute('aria-checked') === 'true';
+      setSwitchDetFuturo(!estaActivo);
     }
 
     function cerrarDetalle() {
