@@ -1322,6 +1322,8 @@
     }
 
     const ordenPorMes = {};
+    const aniosAbiertosEstado = {};
+    const mesesAbiertosEstado = {};
 
     function cambiarOrdenMes(claveMes, direccion, event) {
       if (event) event.stopPropagation();
@@ -1335,12 +1337,25 @@
       const icon = document.getElementById(idFlecha);
       if (!el) return;
 
-      if (el.classList.contains('hidden')) {
+      const abrir = el.classList.contains('hidden');
+      if (abrir) {
         el.classList.remove('hidden');
         if (icon) icon.classList.add('rotate-180');
       } else {
         el.classList.add('hidden');
         if (icon) icon.classList.remove('rotate-180');
+      }
+
+      if (idContenido.startsWith('sec_anio_')) {
+        aniosAbiertosEstado[idContenido] = abrir;
+      } else if (idContenido.startsWith('sec_mes_')) {
+        mesesAbiertosEstado[idContenido] = abrir;
+        const claveMes = idContenido.replace('sec_mes_', '');
+        const btnsOrden = document.getElementById(`orden_btns_${claveMes}`);
+        if (btnsOrden) {
+          if (abrir) btnsOrden.classList.remove('hidden');
+          else btnsOrden.classList.add('hidden');
+        }
       }
     }
 
@@ -1392,10 +1407,12 @@
       );
 
       aniosOrdenados.forEach((anio, idxAnio) => {
-        // El año actual o si hay búsqueda se muestran desplegados
-        const esAnioAbierto = (anio === anioActual) || hayFiltroBusqueda || (idxAnio === 0 && !agrupados[anioActual]);
         const idAnioContenido = `sec_anio_${anio}`;
         const idAnioFlecha = `arrow_anio_${anio}`;
+        // Respetar si el usuario lo abrió/cerró manualmente; si no, abrir año actual o búsqueda
+        const esAnioAbierto = aniosAbiertosEstado.hasOwnProperty(idAnioContenido)
+          ? aniosAbiertosEstado[idAnioContenido]
+          : ((anio === anioActual) || hayFiltroBusqueda || (idxAnio === 0 && !agrupados[anioActual]));
 
         // Contar el total de partes de ese año
         let totalPartesAnio = 0;
@@ -1436,10 +1453,12 @@
             : new Date(b.fechaActo) - new Date(a.fechaActo)
           );
 
-          // El mes se abre solo si coincide con el mes y año actual o si hay un filtro de búsqueda activo
-          const esMesAbierto = (anio === anioActual && mesIdx === mesActualIndex) || hayFiltroBusqueda;
           const idMesContenido = `sec_mes_${anio}_${mesIdx}`;
           const idMesFlecha = `arrow_mes_${anio}_${mesIdx}`;
+          // Respetar si el usuario lo abrió/cerró manualmente; si no, abrir mes actual o búsqueda
+          const esMesAbierto = mesesAbiertosEstado.hasOwnProperty(idMesContenido)
+            ? mesesAbiertosEstado[idMesContenido]
+            : ((anio === anioActual && mesIdx === mesActualIndex) || hayFiltroBusqueda);
 
           html += `
             <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3 shadow-xs">
@@ -1449,7 +1468,7 @@
                   <h3 class="text-xs font-extrabold text-huelva-900 uppercase tracking-wider group-hover:text-huelva-700">${nombreMes}</h3>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${partesMes.length}</span>
                   
-                  <div class="inline-flex items-center space-x-1 ml-2">
+                  <div id="orden_btns_${claveMes}" class="inline-flex items-center space-x-1 ml-2 ${esMesAbierto ? '' : 'hidden'}">
                     <button type="button" onclick="cambiarOrdenMes('${claveMes}', 'desc', event)" title="Más reciente primero" class="p-1 rounded-lg border transition ${ordenActualMes === 'desc' ? 'bg-huelva-100 text-huelva-800 border-huelva-300' : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'}">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                     </button>
