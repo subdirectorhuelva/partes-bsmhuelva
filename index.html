@@ -74,68 +74,157 @@
     }
   </script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased text-base">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex antialiased text-base overflow-x-hidden">
 
-  <!-- CABECERA PRINCIPAL -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20">
-        
-        <div class="flex items-center space-x-4">
-          <img id="logoPrincipal" src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-12 w-auto object-contain" onerror="this.style.display='none'">
-          <div class="border-l border-slate-200 pl-4 hidden sm:block">
-            <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
-            <p class="text-sm font-semibold text-huelva-700 uppercase tracking-wider">Gestión Oficial de Partes de Trabajo</p>
+  <!-- MENÚ LATERAL IZQUIERDO (Estilo Mis Gastos con colapso a solo iconos) -->
+  <aside id="sidebarMenu" class="w-64 bg-[#0e1726] text-slate-300 flex flex-col shrink-0 min-h-screen transition-all duration-300 z-40 border-r border-slate-800">
+    <div class="h-20 flex items-center justify-between px-4 border-b border-slate-800/80">
+      <div class="flex items-center space-x-3 overflow-hidden">
+        <div class="w-12 h-12 rounded-2xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm border border-slate-700/60 overflow-hidden">
+          <img id="logoBandaSidebar" src="./img/logo-bsmh.png" alt="BSM Huelva" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='./img/logo-huelva.png';">
+        </div>
+        <div class="sidebar-text leading-tight overflow-hidden">
+          <h2 class="text-white font-extrabold text-sm tracking-wide truncate">BSM Huelva</h2>
+          <span class="text-xs text-slate-400 font-medium truncate block">Gestión Oficial</span>
+        </div>
+      </div>
+      <!-- Flecha para alternar colapsado/expandido -->
+      <button type="button" onclick="toggleSidebarMenu()" title="Ocultar/Mostrar menú" class="p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 ml-1">
+        <svg id="sidebarArrowIcon" class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="flex-1 px-2.5 py-6 space-y-1.5">
+      <button onclick="cambiarSeccion('historial')" id="navHistorial" title="Historial de Partes" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold bg-[#1b263b] text-white shadow-sm transition">
+        <div class="flex items-center space-x-3 min-w-0">
+          <svg class="w-5 h-5 text-huelva-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span class="sidebar-text truncate">Historial de Partes</span>
+        </div>
+        <span id="badgeTotalPartes" class="sidebar-text text-xs px-2 py-0.5 rounded-full bg-huelva-700 text-white font-bold ml-1.5 shrink-0">0</span>
+      </button>
+
+      <button onclick="cambiarSeccion('plantilla')" id="navPlantilla" title="Gestionar Plantilla" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <div class="flex items-center space-x-3 min-w-0">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+          <span class="sidebar-text truncate">Gestionar Plantilla</span>
+        </div>
+        <span id="badgeTotalPlantilla" class="sidebar-text text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold ml-1.5 shrink-0">25</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ÁREA DE CONTENIDO A LA DERECHA -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+    
+    <!-- CABECERA PRINCIPAL (Con Logo Oficial de Huelva Restaurado) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          
+          <div class="flex items-center space-x-4">
+            <img id="logoPrincipal" src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-12 w-auto object-contain block shrink-0" onerror="this.style.opacity='0.4'">
+            <div class="border-l border-slate-200 pl-4 hidden sm:block">
+              <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
+              <p class="text-sm font-semibold text-huelva-700 uppercase tracking-wider">Gestión Oficial de Partes de Trabajo</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-6">
+            <div class="text-right hidden md:block">
+              <div id="liveClock" class="text-sm font-semibold text-slate-600 capitalize">Cargando fecha...</div>
+              <span class="inline-flex items-center text-xs font-medium text-emerald-600">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Servidor conectado
+              </span>
+            </div>
+
+            <button onclick="abrirModal()" class="inline-flex items-center px-4 py-2.5 rounded-xl text-base font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition focus:ring-2 focus:ring-huelva-600">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Nuevo Parte
+            </button>
           </div>
         </div>
+      </div>
+    </header>
 
-        <div class="flex items-center space-x-6">
-          <div class="text-right hidden md:block">
-            <div id="liveClock" class="text-sm font-semibold text-slate-600 capitalize">Cargando fecha...</div>
-            <span class="inline-flex items-center text-xs font-medium text-emerald-600">
-              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Servidor conectado
-            </span>
+    <!-- SECCIÓN 1: HISTORIAL DE PARTES -->
+    <main id="seccionHistorial" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Historial de Partes</h2>
+          <p class="text-base text-slate-600 mt-0.5">Consulta las actuaciones agrupadas cronológicamente por año y mes</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative w-full sm:w-72">
+            <input type="text" id="busquedaInput" oninput="comprobarBtnLimpiar(); filtrarPartes();" placeholder="Buscar..." class="text-base bg-white border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-full shadow-sm">
+            <button id="btnLimpiarBusqueda" type="button" onclick="limpiarBuscador()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hidden p-1" title="Limpiar búsqueda">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
           </div>
+          <button onclick="cargarPartes()" class="p-2.5 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-xl hover:bg-slate-50 transition shrink-0 shadow-sm" title="Recargar datos">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          </button>
+        </div>
+      </div>
 
-          <button onclick="abrirModal()" class="inline-flex items-center px-4 py-2.5 rounded-xl text-base font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition focus:ring-2 focus:ring-huelva-600">
+      <div id="contenedorPartes" class="mt-8 space-y-10">
+        <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+          <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          <p class="text-sm text-slate-500 font-medium">Sincronizando partes de trabajo...</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- SECCIÓN 2: GESTIONAR PLANTILLA -->
+    <main id="seccionPlantilla" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gestionar Plantilla</h2>
+          <p class="text-base text-slate-600 mt-0.5">Control nominal de músicos, incidencias y estadísticas de asistencia</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="abrirModalComponente()" class="inline-flex items-center px-4 py-2.5 rounded-xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow transition">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            Nuevo Parte
+            Nuevo Componente
           </button>
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- CONTENIDO PRINCIPAL: HISTORIAL -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-200 gap-4">
-      <div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Historial de Partes</h2>
-        <p class="text-base text-slate-600 mt-0.5">Consulta las actuaciones agrupadas cronológicamente por año y mes</p>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <div class="relative w-full sm:w-72">
-          <input type="text" id="busquedaInput" oninput="comprobarBtnLimpiar(); filtrarPartes();" placeholder="Buscar..." class="text-base bg-white border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 focus:ring-2 focus:ring-huelva-600 focus:outline-none w-full shadow-sm">
-          <button id="btnLimpiarBusqueda" type="button" onclick="limpiarBuscador()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hidden p-1" title="Limpiar búsqueda">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
+      <!-- Tarjetas estadísticas rápidas -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Plantilla</span>
+          <p id="statTotalComp" class="text-2xl font-black text-slate-900 mt-1">0</p>
         </div>
-        <button onclick="cargarPartes()" class="p-2.5 bg-white border border-slate-300 text-slate-600 hover:text-huelva-700 rounded-xl hover:bg-slate-50 transition shrink-0 shadow-sm" title="Recargar datos">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-        </button>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Activos</span>
+          <p id="statActivosComp" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-red-600 uppercase tracking-wider">De Baja / Incidencia</span>
+          <p id="statBajasComp" class="text-2xl font-black text-red-600 mt-1">0</p>
+        </div>
       </div>
-    </div>
 
-    <div id="contenedorPartes" class="mt-8 space-y-10">
-      <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
-        <svg class="animate-spin h-8 w-8 text-huelva-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-        <p class="text-sm text-slate-500 font-medium">Sincronizando partes de trabajo...</p>
+      <!-- Rejilla de Componentes -->
+      <div id="gridPlantilla" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rellenado dinámicamente -->
       </div>
-    </div>
-  </main>
+    </main>
+
+  </div><!-- Fin flex-1 content wrapper -->
 
   <!-- MODAL: FORMULARIO DE ALTA DE PARTE -->
   <div id="modalFormulario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
@@ -372,7 +461,7 @@
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVax2oENHi_foyq2N7qxzPdvtf58dhw1CtxNOiKK14TXX2cshOhCI7MqgWz1p7m-Fc/exec";
 
-    const PLANTILLA_COMPONENTES = [
+    let PLANTILLA_COMPONENTES = [
       "ADRIÁN DÍAZ GIRÁLDEZ", "ANA BELÉN RICO GOSÁLBEZ", "ANTONIO CARRIÓN MARTÍN",
       "ANTONIO J. ARIAS DOMÍNGUEZ", "ANTONIO LEÓN RASTROJO", "ANTONIO MOYA MORENO",
       "CONCEPCIÓN LANUZA TORTOSA", "CRISTÓBAL GÁLVEZ PALMA", "DANIEL SANCHEZ MOGUEL",
@@ -406,6 +495,28 @@
 
     let partesRegistrados = [];
     let parteSeleccionadoActivo = null;
+    let componentesBD = []; // Objeto completo de plantilla con estados
+    let componenteFichaActivo = null;
+
+    function cambiarSeccion(seccion) {
+      const secHistorial = document.getElementById('seccionHistorial');
+      const secPlantilla = document.getElementById('seccionPlantilla');
+      const navHistorial = document.getElementById('navHistorial');
+      const navPlantilla = document.getElementById('navPlantilla');
+
+      if (seccion === 'historial') {
+        secHistorial.classList.remove('hidden');
+        secPlantilla.classList.add('hidden');
+        navHistorial.className = "w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold bg-[#1b263b] text-white shadow-sm transition";
+        navPlantilla.className = "w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition";
+      } else {
+        secHistorial.classList.add('hidden');
+        secPlantilla.classList.remove('hidden');
+        navPlantilla.className = "w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold bg-[#1b263b] text-white shadow-sm transition";
+        navHistorial.className = "w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition";
+        renderizarGridPlantilla();
+      }
+    }
 
     let tipoOpcionEnCreacion = null; // 'tipo', 'motivo' o 'ausencia'
     let elementoSelectAusenciaPrevio = null;
@@ -590,25 +701,32 @@
     setInterval(actualizarReloj, 1000);
     actualizarReloj();
 
-    // Renderizado del formulario nominal con justificación de falta
+    // Renderizado del formulario nominal con justificación de falta y auto-detección de bajas
     function renderizarComponentes() {
       const contenedor = document.getElementById('listaComponentes');
-      contenedor.innerHTML = PLANTILLA_COMPONENTES.map((nombre, i) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col gap-2">
+      contenedor.innerHTML = PLANTILLA_COMPONENTES.map((nombre, i) => {
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        const estaDeBaja = info && info.estado === 'Baja';
+        const motivoDefecto = estaDeBaja ? (info.motivoBaja || 'Baja médica') : 'Ausencia';
+
+        return `
+        <div class="p-3 rounded-xl border ${estaDeBaja ? 'border-red-200 bg-red-50/40' : 'border-slate-200 bg-white'} shadow-sm flex flex-col gap-2">
           <label class="flex items-center space-x-2.5 cursor-pointer select-none">
-            <input type="checkbox" name="componente" value="${nombre}" checked 
+            <input type="checkbox" name="componente" value="${nombre}" ${estaDeBaja ? '' : 'checked'} 
                    onchange="toggleMotivoAusencia(${i}, this.checked)" 
                    class="componente-check rounded text-huelva-700 focus:ring-huelva-600 h-5 w-5 shrink-0">
             <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
+            ${estaDeBaja ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded ml-auto">Baja</span>' : ''}
           </label>
-          <div id="boxMotivo_${i}" class="hidden mt-1 pl-7">
+          <div id="boxMotivo_${i}" class="${estaDeBaja ? '' : 'hidden'} mt-1 pl-7">
             <select id="motivoAusencia_${i}" onchange="verificarAgregarAusencia(this)" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
               <option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>
-              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}" ${m === 'Ausencia' ? 'selected' : ''}>${m}</option>`).join('')}
+              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}" ${m === motivoDefecto ? 'selected' : ''}>${m}</option>`).join('')}
             </select>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function toggleMotivoAusencia(index, asiste) {
@@ -931,7 +1049,25 @@
       try {
         const res = await fetch(WEB_APP_URL, { cache: 'no-store' });
         const data = await res.json();
-        const nuevos = (Array.isArray(data) ? data : []).map((item, idx) => ({ ...item, _idxOriginal: idx }));
+
+        // 1. Procesar la lista de partes (soportando formato antiguo y nuevo con componentes)
+        const listaPartesRaw = Array.isArray(data) ? data : (data.partes || []);
+        const nuevos = listaPartesRaw.map((item, idx) => ({ ...item, _idxOriginal: idx }));
+
+        // 2. Procesar los componentes recibidos de la hoja 'Componentes'
+        if (data && data.componentes && Array.isArray(data.componentes) && data.componentes.length > 0) {
+          componentesBD = data.componentes;
+          PLANTILLA_COMPONENTES.length = 0;
+          componentesBD.forEach(c => {
+            if (c.nombre) PLANTILLA_COMPONENTES.push(c.nombre);
+          });
+        }
+
+        // 3. Actualizar los contadores numéricos del menú lateral
+        const badgePartes = document.getElementById('badgeTotalPartes');
+        if (badgePartes) badgePartes.textContent = nuevos.length;
+        const badgePlantilla = document.getElementById('badgeTotalPlantilla');
+        if (badgePlantilla) badgePlantilla.textContent = PLANTILLA_COMPONENTES.length;
 
         if (silencioso) {
           const hashActual = JSON.stringify(partesRegistrados.map(({ _idxOriginal, ...rest }) => rest));
@@ -941,6 +1077,8 @@
 
         partesRegistrados = nuevos;
         sincronizarListasDesdeDatos();
+        renderizarComponentes();
+        renderizarGridPlantilla();
         filtrarPartes();
       } catch (err) {
         console.error("Error al cargar partes:", err);
@@ -1696,6 +1834,356 @@
       });
     });
 
+// GESTIÓN DE PLANTILLA (ALTAS, BAJAS, MODIFICACIONES Y RESUMEN INDIVIDUAL)
+
+    // Función para alternar el menú lateral plegado (solo iconos) / expandido
+    function toggleSidebarMenu() {
+      const aside = document.getElementById('sidebarMenu');
+      const arrow = document.getElementById('sidebarArrowIcon');
+      const textos = document.querySelectorAll('.sidebar-text');
+      if (!aside) return;
+
+      const estaColapsado = aside.classList.contains('w-20');
+      if (estaColapsado) {
+        aside.classList.remove('w-20');
+        aside.classList.add('w-64');
+        textos.forEach(el => el.classList.remove('hidden'));
+        if (arrow) arrow.classList.remove('rotate-180');
+      } else {
+        aside.classList.remove('w-64');
+        aside.classList.add('w-20');
+        textos.forEach(el => el.classList.add('hidden'));
+        if (arrow) arrow.classList.add('rotate-180');
+      }
+    }
+
+    // Comprueba si la fecha prevista de alta ya ha llegado y pasa al músico a "Activo" automáticamente
+    function evaluarEstadoSegunFechaAlta(info) {
+      if (!info || info.estado !== 'Baja') return { estado: 'Activo', motivo: '', fechaAlta: '' };
+      if (info.sinDeterminar || !info.fechaAlta) {
+        return { estado: 'Baja', motivo: info.motivoBaja || 'Baja médica', fechaAlta: 'Sin determinar' };
+      }
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const fAlta = new Date(info.fechaAlta);
+      if (!isNaN(fAlta.getTime()) && fAlta <= hoy) {
+        return { estado: 'Activo', motivo: '', fechaAlta: '' }; // Ya cumplió el alta
+      }
+      return { estado: 'Baja', motivo: info.motivoBaja || 'Baja médica', fechaAlta: info.fechaAlta };
+    }
+
+    function poblarSelectMotivosBaja(valorSeleccionado = '') {
+      const select = document.getElementById('compMotivoBaja');
+      if (!select) return;
+
+      // Unifica la lista base con las ausencias reales registradas en la hoja
+      const listaUnificada = [...new Set([
+        "Baja médica", "Permiso", "Asuntos Propios", "Vacaciones", "Desquite",
+        "Cita médica", "Día de médico", "Conciliación familiar", "Horas Cursos Formación",
+        "Horas Sindicales", "Enfermedad", "Ingreso hospitalario", "Compensación",
+        "Permiso ejército", "Jubilado", "Voluntario", ...MOTIVOS_AUSENCIA
+      ])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+      select.innerHTML = listaUnificada.map(m => `<option value="${m}" ${m === valorSeleccionado ? 'selected' : ''}>${m}</option>`).join('');
+
+      if (valorSeleccionado && listaUnificada.includes(valorSeleccionado)) {
+        select.value = valorSeleccionado;
+      } else {
+        select.value = listaUnificada.includes('Baja médica') ? 'Baja médica' : listaUnificada[0];
+      }
+    }
+
+    function toggleFechaAltaSinDeterminar(sinDeterminar) {
+      const input = document.getElementById('compFechaAlta');
+      if (!input) return;
+      if (sinDeterminar) {
+        input.value = '';
+        input.disabled = true;
+        input.classList.add('bg-slate-100', 'text-slate-400');
+      } else {
+        input.disabled = false;
+        input.classList.remove('bg-slate-100', 'text-slate-400');
+      }
+    }
+
+    function renderizarGridPlantilla() {
+      const grid = document.getElementById('gridPlantilla');
+      if (!grid) return;
+
+      let activos = 0;
+      let bajas = 0;
+
+      grid.innerHTML = PLANTILLA_COMPONENTES.map(nombre => {
+        let info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase()) || {
+          nombre: nombre,
+          estado: 'Activo',
+          motivoBaja: '',
+          fechaAlta: '',
+          sinDeterminar: false,
+          observaciones: ''
+        };
+
+        // Evaluar si ya expiró la baja
+        const estadoEvaluado = evaluarEstadoSegunFechaAlta(info);
+        const estaDeBaja = estadoEvaluado.estado === 'Baja';
+
+        if (estaDeBaja) bajas++; else activos++;
+
+        const etiquetaAlta = estaDeBaja ? (info.sinDeterminar ? 'Alta: Sin determinar' : (info.fechaAlta ? `Alta: ${info.fechaAlta}` : '')) : '';
+
+        return `
+          <div onclick="abrirFichaComponente('${nombre.replace(/'/g, "\\'")}')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-huelva-600 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${estaDeBaja ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}">
+                  ${estaDeBaja ? estadoEvaluado.motivo : 'Activo'}
+                </span>
+                ${etiquetaAlta ? `<span class="text-[11px] font-semibold text-slate-500 truncate">${etiquetaAlta}</span>` : ''}
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-base leading-snug uppercase">${nombre}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-1">${info.observaciones || 'Sin observaciones'}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-huelva-700 font-bold">
+              <span>Ver ficha y estadísticas</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('statTotalComp').textContent = PLANTILLA_COMPONENTES.length;
+      document.getElementById('statActivosComp').textContent = activos;
+      document.getElementById('statBajasComp').textContent = bajas;
+      document.getElementById('badgeTotalPlantilla').textContent = PLANTILLA_COMPONENTES.length;
+    }
+
+    function abrirModalComponente(nombre = null) {
+      document.getElementById('formComponente').reset();
+      const inputNomOriginal = document.getElementById('compNombreOriginal');
+      const boxEstado = document.getElementById('boxCompEstado');
+      const boxBaja = document.getElementById('boxCompMotivoBaja');
+      const chkSinDeterminar = document.getElementById('compSinDeterminar');
+
+      if (nombre) {
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase()) || {};
+        document.getElementById('modalCompTitulo').textContent = 'Modificar Componente';
+        inputNomOriginal.value = nombre;
+        document.getElementById('compNombre').value = nombre;
+        document.getElementById('compFechaIncorporacion').value = info.fechaIncorporacion || '';
+        boxEstado.classList.remove('hidden');
+        document.getElementById('compEstado').value = info.estado || 'Activo';
+        poblarSelectMotivosBaja(info.motivoBaja || 'Baja médica');
+        document.getElementById('compFechaAlta').value = info.fechaAlta || '';
+        chkSinDeterminar.checked = !!info.sinDeterminar;
+        toggleFechaAltaSinDeterminar(!!info.sinDeterminar);
+        document.getElementById('compObservaciones').value = info.observaciones || '';
+        toggleMotivoBajaInput(info.estado || 'Activo');
+      } else {
+        document.getElementById('modalCompTitulo').textContent = 'Añadir Componente';
+        inputNomOriginal.value = '';
+        boxEstado.classList.add('hidden');
+        document.getElementById('compEstado').value = 'Activo';
+        const hoy = new Date();
+        document.getElementById('compFechaIncorporacion').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+        poblarSelectMotivosBaja('Baja médica');
+        chkSinDeterminar.checked = false;
+        toggleFechaAltaSinDeterminar(false);
+        boxBaja.classList.add('hidden');
+      }
+      document.getElementById('modalComponente').classList.remove('hidden');
+    }
+
+    function toggleMotivoBajaInput(val) {
+      const box = document.getElementById('boxCompMotivoBaja');
+      const select = document.getElementById('compMotivoBaja');
+      if (val === 'Baja') {
+        box.classList.remove('hidden');
+        const valActual = (select && select.value) ? select.value : 'Baja médica';
+        if (typeof poblarSelectMotivosBaja === 'function') {
+          poblarSelectMotivosBaja(valActual);
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function cerrarModalComponente() {
+      document.getElementById('modalComponente').classList.add('hidden');
+    }
+
+    function guardarComponente(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('compNombre').value.trim().toUpperCase();
+      const nombreOriginal = document.getElementById('compNombreOriginal').value;
+      const fechaIncorporacion = document.getElementById('compFechaIncorporacion').value;
+      const estado = nombreOriginal ? document.getElementById('compEstado').value : 'Activo';
+      const motivoBaja = document.getElementById('compMotivoBaja').value;
+      const fechaAlta = document.getElementById('compFechaAlta').value;
+      const sinDeterminar = document.getElementById('compSinDeterminar').checked;
+      const obs = document.getElementById('compObservaciones').value.trim();
+
+      const datos = {
+        accion: "guardar_componente",
+        nombre: nombre,
+        nombreOriginal: nombreOriginal,
+        fechaIncorporacion: fechaIncorporacion,
+        estado: estado,
+        motivoBaja: estado === 'Baja' ? motivoBaja : '',
+        fechaAlta: estado === 'Baja' ? (sinDeterminar ? '' : fechaAlta) : '',
+        sinDeterminar: estado === 'Baja' ? sinDeterminar : false,
+        observaciones: obs
+      };
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      }).then(() => {
+        if (nombreOriginal) {
+          const idx = PLANTILLA_COMPONENTES.indexOf(nombreOriginal);
+          if (idx !== -1) PLANTILLA_COMPONENTES[idx] = nombre;
+        } else if (!PLANTILLA_COMPONENTES.includes(nombre)) {
+          PLANTILLA_COMPONENTES.push(nombre);
+        }
+
+        const compIdx = componentesBD.findIndex(c => c.nombre.toUpperCase() === (nombreOriginal || nombre).toUpperCase());
+        const obj = { 
+          nombre, 
+          fechaIncorporacion,
+          estado, 
+          motivoBaja: estado === 'Baja' ? motivoBaja : '', 
+          fechaAlta: estado === 'Baja' ? (sinDeterminar ? '' : fechaAlta) : '',
+          sinDeterminar: estado === 'Baja' ? sinDeterminar : false,
+          observaciones: obs 
+        };
+        if (compIdx !== -1) componentesBD[compIdx] = obj;
+        else componentesBD.push(obj);
+
+        cerrarModalComponente();
+        renderizarComponentes();
+        renderizarGridPlantilla();
+        alert('Componente guardado correctamente.');
+      }).catch(err => {
+        console.error(err);
+        alert('Error al guardar el componente.');
+      });
+    }
+
+    function abrirFichaComponente(nombre) {
+      componenteFichaActivo = nombre;
+      const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase()) || {
+        nombre: nombre, estado: 'Activo', observaciones: ''
+      };
+
+      const estadoEvaluado = evaluarEstadoSegunFechaAlta(info);
+      const estaDeBaja = estadoEvaluado.estado === 'Baja';
+
+      document.getElementById('fichaCompNombre').textContent = nombre;
+      
+      const badge = document.getElementById('fichaCompEstadoBadge');
+      badge.textContent = estaDeBaja ? `${estadoEvaluado.motivo}${info.fechaAlta ? ' (Hasta: ' + info.fechaAlta + ')' : (info.sinDeterminar ? ' (Larga duración)' : '')}` : 'Activo';
+      badge.className = estaDeBaja ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700" : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+
+      // Calcular estadísticas y desglose
+      let asistencias = 0;
+      let ausencias = 0;
+      const desglose = {};
+
+      partesRegistrados.forEach(p => {
+        const asistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase());
+        const asiste = asistentes.includes(nombre.toUpperCase());
+        if (asiste) asistencias++; else ausencias++;
+
+        const d = new Date(p.fechaActo);
+        const anio = !isNaN(d.getFullYear()) ? d.getFullYear().toString() : "Varios";
+        const mes = !isNaN(d.getMonth()) ? d.getMonth() : -1;
+
+        if (!desglose[anio]) desglose[anio] = {};
+        if (!desglose[anio][mes]) desglose[anio][mes] = { asistencias: 0, faltas: [] };
+
+        if (asiste) {
+          desglose[anio][mes].asistencias++;
+        } else {
+          let motivo = 'Ausencia';
+          if (p.ausencias) {
+            try {
+              if (p.ausencias.startsWith("{")) {
+                const map = JSON.parse(p.ausencias);
+                if (map[nombre.toUpperCase()]) motivo = map[nombre.toUpperCase()];
+              }
+            } catch(e) {}
+          }
+          desglose[anio][mes].faltas.push({ acto: p.nombreActo, motivo: motivo, fecha: p.fechaActo });
+        }
+      });
+
+      document.getElementById('fichaTotalActos').textContent = partesRegistrados.length;
+      document.getElementById('fichaTotalAsistencias').textContent = asistencias;
+      document.getElementById('fichaTotalAusencias').textContent = ausencias;
+
+      // Renderizar desglose cronológico
+      const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+      const cont = document.getElementById('fichaDesgloseCronologico');
+      let html = '';
+
+      Object.keys(desglose).sort((a,b)=>b.localeCompare(a)).forEach(anio => {
+        html += `<div class="font-black text-slate-900 border-b pb-1 pt-2">${anio}</div>`;
+        Object.keys(desglose[anio]).map(Number).sort((a,b)=>b-a).forEach(mesIdx => {
+          const reg = desglose[anio][mesIdx];
+          const nombreMes = mesIdx >= 0 ? meses[mesIdx] : "Sin Mes";
+          html += `
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200 mt-1.5">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-700">
+                <span>${nombreMes}</span>
+                <span class="text-emerald-700">${reg.asistencias} Asistencias | <strong class="text-red-600">${reg.faltas.length} Ausencias</strong></span>
+              </div>
+              ${reg.faltas.length > 0 ? `
+                <div class="mt-2 space-y-1 pl-2 border-l-2 border-red-300">
+                  ${reg.faltas.map(f => `<div class="text-[11px] text-slate-600 truncate">• <strong class="text-red-700">[${f.motivo}]</strong> en "${f.acto}" (${f.fecha})</div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+      });
+
+      cont.innerHTML = html || '<p class="text-xs text-slate-400 italic">No hay historial registrado para este músico.</p>';
+      document.getElementById('modalFichaComponente').classList.remove('hidden');
+    }
+
+    function cerrarFichaComponente() {
+      document.getElementById('modalFichaComponente').classList.add('hidden');
+      componenteFichaActivo = null;
+    }
+
+    function editarComponenteDesdeFicha() {
+      if (!componenteFichaActivo) return;
+      const nom = componenteFichaActivo;
+      cerrarFichaComponente();
+      abrirModalComponente(nom);
+    }
+
+    function eliminarComponenteDesdeFicha() {
+      if (!componenteFichaActivo) return;
+      const nom = componenteFichaActivo;
+      if (!confirm(`¿Deseas eliminar permanentemente a "${nom}" de la plantilla?`)) return;
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accion: "eliminar_componente", nombre: nom })
+      }).then(() => {
+        PLANTILLA_COMPONENTES = PLANTILLA_COMPONENTES.filter(c => c.toUpperCase() !== nom.toUpperCase());
+        componentesBD = componentesBD.filter(c => c.nombre.toUpperCase() !== nom.toUpperCase());
+        cerrarFichaComponente();
+        renderizarComponentes();
+        renderizarGridPlantilla();
+        alert('Componente eliminado con éxito.');
+      });
+    }
+    
     // Inicio
     window.addEventListener('DOMContentLoaded', () => {
       poblarSelect('tipo', LISTA_TIPOS, 'Dedicación');
@@ -1770,6 +2258,130 @@
       </div>
       <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
         <div id="barraProgresoGuardado" class="bg-huelva-700 h-3 rounded-full transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: AGREGAR / EDITAR COMPONENTE -->
+  <div id="modalComponente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 flex flex-col space-y-4">
+      <div class="flex items-center justify-between border-b pb-3 border-slate-100">
+        <h3 id="modalCompTitulo" class="text-lg font-bold text-slate-900">Añadir Componente</h3>
+        <button onclick="cerrarModalComponente()" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="formComponente" onsubmit="guardarComponente(event)" class="space-y-4">
+        <input type="hidden" id="compNombreOriginal">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre y Apellidos *</label>
+          <input type="text" id="compNombre" required class="w-full text-base rounded-xl border border-slate-300 p-2.5 uppercase font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Incorporación</label>
+          <input type="date" id="compFechaIncorporacion" class="w-full text-sm rounded-xl border border-slate-300 bg-white p-2.5">
+        </div>
+
+        <div id="boxCompEstado">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+          <select id="compEstado" onchange="toggleMotivoBajaInput(this.value)" class="w-full text-sm rounded-xl border border-slate-300 p-2.5 bg-white font-semibold">
+            <option value="Activo">Activo</option>
+            <option value="Baja">Baja Médica / Incidencia</option>
+          </select>
+        </div>
+
+        <div id="boxCompMotivoBaja" class="hidden space-y-3 bg-red-50/60 p-3.5 rounded-xl border border-red-200">
+          <div>
+            <label class="block text-xs font-bold text-red-700 mb-1.5">Motivo de Incidencia / Baja</label>
+            <select id="compMotivoBaja" class="w-full text-base rounded-xl border border-red-300 bg-white text-slate-800 p-2.5 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer">
+              <option value="Baja médica">Baja médica</option>
+              <option value="Permiso">Permiso</option>
+              <option value="Asuntos Propios">Asuntos Propios</option>
+              <option value="Vacaciones">Vacaciones</option>
+              <option value="Desquite">Desquite</option>
+              <option value="Cita médica">Cita médica</option>
+              <option value="Día de médico">Día de médico</option>
+              <option value="Conciliación familiar">Conciliación familiar</option>
+              <option value="Horas Cursos Formación">Horas Cursos Formación</option>
+              <option value="Horas Sindicales">Horas Sindicales</option>
+              <option value="Enfermedad">Enfermedad</option>
+              <option value="Ingreso hospitalario">Ingreso hospitalario</option>
+              <option value="Compensación">Compensación</option>
+              <option value="Permiso ejército">Permiso ejército</option>
+              <option value="Jubilado">Jubilado</option>
+              <option value="Voluntario">Voluntario</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Fecha Prevista de Alta Médica</label>
+            <div class="space-y-2">
+              <input type="date" id="compFechaAlta" class="w-full text-sm rounded-xl border border-slate-300 bg-white p-2.5">
+              <label class="inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="compSinDeterminar" onchange="toggleFechaAltaSinDeterminar(this.checked)" class="rounded text-huelva-700 focus:ring-huelva-600 h-4 w-4">
+                <span>Sin determinar (Larga duración)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones</label>
+          <textarea id="compObservaciones" rows="2" class="w-full text-sm rounded-xl border border-slate-300 p-2.5"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="cerrarModalComponente()" class="px-4 py-2 text-sm font-semibold rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+          <button type="submit" id="btnGuardarComp" class="px-5 py-2 text-sm font-bold text-white bg-huelva-700 hover:bg-huelva-800 rounded-xl shadow">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHA Y RESUMEN INDIVIDUAL DEL COMPONENTE -->
+  <div id="modalFichaComponente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span id="fichaCompEstadoBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Activo</span>
+          <h3 class="text-xl font-black text-slate-900 mt-1 uppercase" id="fichaCompNombre">-</h3>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="editarComponenteDesdeFicha()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 hover:bg-amber-100">Modificar</button>
+          <button onclick="eliminarComponenteDesdeFicha()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 border border-red-300 hover:bg-red-100">Eliminar</button>
+          <button onclick="cerrarFichaComponente()" class="text-slate-400 hover:text-slate-600 p-1.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Resumen numérico -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
+            <span class="text-xs text-slate-500 block font-bold">Actos Convocados</span>
+            <strong class="text-slate-900 text-xl font-black" id="fichaTotalActos">0</strong>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+            <span class="text-xs text-emerald-700 block font-bold">Asistencias</span>
+            <strong class="text-emerald-800 text-xl font-black" id="fichaTotalAsistencias">0</strong>
+          </div>
+          <div class="bg-red-50 border border-red-200 p-3 rounded-xl">
+            <span class="text-xs text-red-700 block font-bold">Ausencias</span>
+            <strong class="text-red-800 text-xl font-black" id="fichaTotalAusencias">0</strong>
+          </div>
+        </div>
+
+        <!-- Historial por Año y Mes -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Desglose por Año, Mes y Motivo de Falta</h4>
+          <div id="fichaDesgloseCronologico" class="space-y-3 max-h-72 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 text-sm">
+            <!-- Se rellenará automáticamente -->
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="cerrarFichaComponente()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300">Cerrar</button>
       </div>
     </div>
   </div>
