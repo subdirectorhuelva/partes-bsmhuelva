@@ -450,19 +450,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
           <div><span class="text-slate-500 font-semibold block uppercase text-xs">Fecha</span><strong class="text-slate-900 text-base" id="detFecha">-</strong></div>
           <div><span class="text-slate-500 font-semibold block uppercase text-xs">Horario</span><strong class="text-slate-900 text-base" id="detHorario">-</strong></div>
-          <div><span class="text-slate-500 font-semibold block uppercase text-xs">Preaviso</span><strong class="text-slate-900 text-base" id="detPreaviso">-</strong></div>
+          <div id="colDetPreaviso"><span class="text-slate-500 font-semibold block uppercase text-xs">Preaviso</span><strong class="text-slate-900 text-base" id="detPreaviso">-</strong></div>
           <div><span class="text-slate-500 font-semibold block uppercase text-xs">Motivo</span><strong class="text-slate-900 text-base" id="detMotivo">-</strong></div>
           <div><span class="text-slate-500 font-semibold block uppercase text-xs">Naturaleza</span><strong class="text-slate-900 text-base" id="detNaturaleza">Obligatorio</strong></div>
         </div>
 
-        <div>
+        <div id="secDetHorasComputadas">
           <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Desglose de Horas Computadas</h4>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-sm">
-            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Dedicación</span><strong class="text-slate-900 text-base font-extrabold" id="detHDed">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Ordinarias</span><strong class="text-slate-900 text-base font-extrabold" id="detHOrd">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Festivas</span><strong class="text-slate-900 text-base font-extrabold" id="detHFest">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Nocturnas</span><strong class="text-slate-900 text-base font-extrabold" id="detHNoct">--:--</strong></div>
-            <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Fest / Noct</span><strong class="text-slate-900 text-base font-extrabold" id="detHFestNoct">--:--</strong></div>
+            <div id="colDetHDed" class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Dedicación</span><strong class="text-slate-900 text-base font-extrabold" id="detHDed">--:--</strong></div>
+            <div id="colDetHOrd" class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Ordinarias</span><strong class="text-slate-900 text-base font-extrabold" id="detHOrd">--:--</strong></div>
+            <div id="colDetHFest" class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Festivas</span><strong class="text-slate-900 text-base font-extrabold" id="detHFest">--:--</strong></div>
+            <div id="colDetHNoct" class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Nocturnas</span><strong class="text-slate-900 text-base font-extrabold" id="detHNoct">--:--</strong></div>
+            <div id="colDetHFestNoct" class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><span class="text-xs text-slate-500 block font-medium">Fest / Noct</span><strong class="text-slate-900 text-base font-extrabold" id="detHFestNoct">--:--</strong></div>
           </div>
         </div>
 
@@ -1530,7 +1530,7 @@
             const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
             const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
             html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border border-slate-400 p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border-2 ${esParteFuturo ? 'border-red-500' : 'border-emerald-500'} p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
                 <div>
                   <h4 class="font-extrabold text-slate-900 text-lg group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
                   <div class="flex items-center justify-between gap-2 mt-2">
@@ -1635,19 +1635,46 @@
       document.getElementById('detFecha').textContent = `${diaSemana}, ${fechaFormatted}`;
       document.getElementById('detHorario').textContent = `${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)} h`;
       
-      const avisoTxt = p.diasPreaviso !== "" && p.diasPreaviso !== undefined 
-        ? `${p.diasPreaviso} días` 
-        : (p.fechaAviso ? formatearFechaLegible(p.fechaAviso) : 'Sin aviso');
-      document.getElementById('detPreaviso').textContent = avisoTxt;
+      const colPreaviso = document.getElementById('colDetPreaviso');
+      const tienePreaviso = (p.diasPreaviso !== "" && p.diasPreaviso !== undefined && Number(p.diasPreaviso) !== 0) || (p.fechaAviso && (p.diasPreaviso === "" || p.diasPreaviso === undefined));
+      if (tienePreaviso) {
+        const avisoTxt = p.diasPreaviso !== "" && p.diasPreaviso !== undefined
+          ? `${p.diasPreaviso} días`
+          : formatearFechaLegible(p.fechaAviso);
+        document.getElementById('detPreaviso').textContent = avisoTxt;
+        colPreaviso.classList.remove('hidden');
+      } else {
+        colPreaviso.classList.add('hidden');
+      }
 
       document.getElementById('detMotivo').textContent = p.motivo || 'No especificado';
       document.getElementById('detNaturaleza').textContent = p.naturaleza || 'Obligatorio';
 
-      document.getElementById('detHDed').textContent = p.horasDedicacion || '--:--';
-      document.getElementById('detHOrd').textContent = p.horasOrdinarias || '--:--';
-      document.getElementById('detHFest').textContent = p.horasFestivas || '--:--';
-      document.getElementById('detHNoct').textContent = p.horasNocturnas || '--:--';
-      document.getElementById('detHFestNoct').textContent = p.horasFestNoct || '--:--';
+      const camposHoras = [
+        { colId: 'colDetHDed', valId: 'detHDed', val: p.horasDedicacion },
+        { colId: 'colDetHOrd', valId: 'detHOrd', val: p.horasOrdinarias },
+        { colId: 'colDetHFest', valId: 'detHFest', val: p.horasFestivas },
+        { colId: 'colDetHNoct', valId: 'detHNoct', val: p.horasNocturnas },
+        { colId: 'colDetHFestNoct', valId: 'detHFestNoct', val: p.horasFestNoct }
+      ];
+
+      let algunaHoraVisible = false;
+      camposHoras.forEach(c => {
+        const str = (c.val !== null && c.val !== undefined) ? String(c.val).trim() : '';
+        const esVacioOCero = !str || str === '0' || str === '00:00' || str === '--:--';
+        const colEl = document.getElementById(c.colId);
+        if (esVacioOCero) {
+          colEl.classList.add('hidden');
+        } else {
+          document.getElementById(c.valId).textContent = str;
+          colEl.classList.remove('hidden');
+          algunaHoraVisible = true;
+        }
+      });
+
+      const secHoras = document.getElementById('secDetHorasComputadas');
+      if (algunaHoraVisible) secHoras.classList.remove('hidden');
+      else secHoras.classList.add('hidden');
 
       document.getElementById('detObservaciones').textContent = p.observaciones && p.observaciones.trim() ? p.observaciones : 'Sin incidencias u observaciones registradas.';
 
