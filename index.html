@@ -1061,6 +1061,8 @@
           componentesBD.forEach(c => {
             if (c.nombre) PLANTILLA_COMPONENTES.push(c.nombre);
           });
+          PLANTILLA_COMPONENTES.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+          componentesBD.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
         }
 
         // 3. Actualizar los contadores numéricos del menú lateral
@@ -1930,6 +1932,15 @@
         if (estaDeBaja) bajas++; else activos++;
 
         const etiquetaAlta = estaDeBaja ? (info.sinDeterminar ? 'Alta: Sin determinar' : (info.fechaAlta ? `Alta: ${info.fechaAlta}` : '')) : '';
+        const fechaIncFormateada = info.fechaIncorporacion ? (() => {
+          const d = new Date(info.fechaIncorporacion);
+          if (isNaN(d.getTime())) return info.fechaIncorporacion;
+          const diaSemana = d.toLocaleDateString('es-ES', { weekday: 'long' });
+          const diaCapitalizado = diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1);
+          const diaNum = String(d.getDate()).padStart(2, '0');
+          const mesNum = String(d.getMonth() + 1).padStart(2, '0');
+          return `${diaCapitalizado}, ${diaNum}/${mesNum}/${d.getFullYear()}`;
+        })() : '';
 
         return `
           <div onclick="abrirFichaComponente('${nombre.replace(/'/g, "\\'")}')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-huelva-600 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
@@ -1941,6 +1952,7 @@
                 ${etiquetaAlta ? `<span class="text-[11px] font-semibold text-slate-500 truncate">${etiquetaAlta}</span>` : ''}
               </div>
               <h4 class="font-extrabold text-slate-900 text-base leading-snug uppercase">${nombre}</h4>
+              ${fechaIncFormateada ? `<p class="text-xs font-semibold text-slate-500 mt-0.5">Incorporación: ${fechaIncFormateada}</p>` : ''}
               <p class="text-xs text-slate-500 mt-1 line-clamp-1">${info.observaciones || 'Sin observaciones'}</p>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-huelva-700 font-bold">
@@ -2046,6 +2058,7 @@
         } else if (!PLANTILLA_COMPONENTES.includes(nombre)) {
           PLANTILLA_COMPONENTES.push(nombre);
         }
+        PLANTILLA_COMPONENTES.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
         const compIdx = componentesBD.findIndex(c => c.nombre.toUpperCase() === (nombreOriginal || nombre).toUpperCase());
         const obj = { 
@@ -2059,6 +2072,7 @@
         };
         if (compIdx !== -1) componentesBD[compIdx] = obj;
         else componentesBD.push(obj);
+        componentesBD.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
 
         cerrarModalComponente();
         renderizarComponentes();
@@ -2085,12 +2099,42 @@
       badge.textContent = estaDeBaja ? `${estadoEvaluado.motivo}${info.fechaAlta ? ' (Hasta: ' + info.fechaAlta + ')' : (info.sinDeterminar ? ' (Larga duración)' : '')}` : 'Activo';
       badge.className = estaDeBaja ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700" : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
 
-      // Calcular estadísticas y desglose
+      // Calcular estadísticas y desglose omitiendo actos previos a su incorporación
       let asistencias = 0;
       let ausencias = 0;
+      let totalActosConvocados = 0;
       const desglose = {};
 
+      // Normalizar fecha de incorporación si existe
+      let dIncorporacion = null;
+      if (info.fechaIncorporacion) {
+        dIncorporacion = new Date(info.fechaIncorporacion);
+        if (!isNaN(dIncorporacion.getTime())) {
+          dIncorporacion.setHours(0, 0, 0, 0);
+        } else {
+          dIncorporacion = null;
+        }
+      }
+
+      const hoySinHora = new Date();
+      hoySinHora.setHours(0, 0, 0, 0);
+
       partesRegistrados.forEach(p => {
+        // Validar fecha del acto
+        if (p.fechaActo) {
+          const dActo = new Date(p.fechaActo);
+          if (!isNaN(dActo.getTime())) {
+            dActo.setHours(0, 0, 0, 0);
+
+            // 1. Omitir actos previos a la incorporación
+            if (dIncorporacion && dActo < dIncorporacion) return;
+
+            // 2. Omitir actos futuros (aún no celebrados) para no generar ausencias indebidas
+            if (dActo > hoySinHora) return;
+          }
+        }
+
+        totalActosConvocados++;
         const asistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase());
         const asiste = asistentes.includes(nombre.toUpperCase());
         if (asiste) asistencias++; else ausencias++;
@@ -2114,11 +2158,17 @@
               }
             } catch(e) {}
           }
-          desglose[anio][mes].faltas.push({ acto: p.nombreActo, motivo: motivo, fecha: p.fechaActo });
+          const fechaLimpia = p.fechaActo ? (() => {
+            const df = new Date(p.fechaActo);
+            return !isNaN(df.getTime()) 
+              ? `${String(df.getDate()).padStart(2, '0')}/${String(df.getMonth() + 1).padStart(2, '0')}/${df.getFullYear()}` 
+              : p.fechaActo;
+          })() : '';
+          desglose[anio][mes].faltas.push({ acto: p.nombreActo, motivo: motivo, fecha: fechaLimpia });
         }
       });
 
-      document.getElementById('fichaTotalActos').textContent = partesRegistrados.length;
+      document.getElementById('fichaTotalActos').textContent = totalActosConvocados;
       document.getElementById('fichaTotalAsistencias').textContent = asistencias;
       document.getElementById('fichaTotalAusencias').textContent = ausencias;
 
