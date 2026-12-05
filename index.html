@@ -498,6 +498,99 @@
     let componentesBD = []; // Objeto completo de plantilla con estados
     let componenteFichaActivo = null;
 
+    // SISTEMA DE DIÁLOGOS PERSONALIZADOS (REEMPLAZO ALERT / CONFIRM)
+    let resolveDialogoActual = null;
+
+    function prevenirScrollFondo(e) {
+      e.preventDefault();
+    }
+
+    function bloquearScrollTotal() {
+      document.body.classList.add('modal-abierto');
+      window.addEventListener('touchmove', prevenirScrollFondo, { passive: false });
+    }
+
+    function desbloquearScrollTotal() {
+      // Solo desbloquea si no hay otros modales abiertos de fondo
+      const algunModalAbierto = document.querySelectorAll('#modalFormulario:not(.hidden), #modalDetalle:not(.hidden), #modalComponente:not(.hidden), #modalFichaComponente:not(.hidden), #modalVisorPDF:not(.hidden)').length > 0;
+      if (!algunModalAbierto) {
+        document.body.classList.remove('modal-abierto');
+        window.removeEventListener('touchmove', prevenirScrollFondo);
+      }
+    }
+
+    function mostrarAviso(mensaje, titulo = "Información", tipo = "info") {
+      return new Promise((resolve) => {
+        resolveDialogoActual = resolve;
+        const dlg = document.getElementById('modalDialogo');
+        const iconoBox = document.getElementById('dlgIconoBox');
+        const tit = document.getElementById('dlgTitulo');
+        const msg = document.getElementById('dlgMensaje');
+        const btnCancel = document.getElementById('dlgBtnCancelar');
+        const btnOk = document.getElementById('dlgBtnAceptar');
+
+        tit.textContent = titulo;
+        msg.textContent = mensaje;
+        btnCancel.classList.add('hidden');
+
+        if (tipo === "exito") {
+          iconoBox.className = "w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-emerald-100 text-emerald-600";
+          iconoBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+          btnOk.className = "flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow transition";
+        } else if (tipo === "error") {
+          iconoBox.className = "w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-red-100 text-red-600";
+          iconoBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+          btnOk.className = "flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow transition";
+        } else {
+          iconoBox.className = "w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-sky-100 text-huelva-700";
+          iconoBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+          btnOk.className = "flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition";
+        }
+
+        bloquearScrollTotal();
+        dlg.classList.remove('hidden');
+      });
+    }
+
+    function mostrarConfirmacion(mensaje, titulo = "¿Confirmar acción?", esPeligroso = false) {
+      return new Promise((resolve) => {
+        resolveDialogoActual = resolve;
+        const dlg = document.getElementById('modalDialogo');
+        const iconoBox = document.getElementById('dlgIconoBox');
+        const tit = document.getElementById('dlgTitulo');
+        const msg = document.getElementById('dlgMensaje');
+        const btnCancel = document.getElementById('dlgBtnCancelar');
+        const btnOk = document.getElementById('dlgBtnAceptar');
+
+        tit.textContent = titulo;
+        msg.textContent = mensaje;
+        btnCancel.classList.remove('hidden');
+
+        if (esPeligroso) {
+          iconoBox.className = "w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-red-100 text-red-600";
+          iconoBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>';
+          btnOk.className = "flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow transition";
+        } else {
+          iconoBox.className = "w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-amber-100 text-amber-600";
+          iconoBox.innerHTML = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+          btnOk.className = "flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition";
+        }
+
+        bloquearScrollTotal();
+        dlg.classList.remove('hidden');
+      });
+    }
+
+    function resolverDialogo(valor) {
+      const dlg = document.getElementById('modalDialogo');
+      dlg.classList.add('hidden');
+      desbloquearScrollTotal();
+      if (resolveDialogoActual) {
+        resolveDialogoActual(valor);
+        resolveDialogoActual = null;
+      }
+    }
+
     function cambiarSeccion(seccion) {
       const secHistorial = document.getElementById('seccionHistorial');
       const secPlantilla = document.getElementById('seccionPlantilla');
@@ -1005,10 +1098,10 @@
     }
 
     // ELIMINAR PARTE
-    function eliminarParteActual() {
+    async function eliminarParteActual() {
       if (!parteSeleccionadoActivo) return;
       const p = parteSeleccionadoActivo;
-      const seguro = confirm(`¿Estás seguro de que deseas eliminar permanentemente el parte "${p.nombreActo}"?`);
+      const seguro = await mostrarConfirmacion(`¿Estás seguro de que deseas eliminar permanentemente el parte "${p.nombreActo}"?`, "Eliminar Parte", true);
       if (!seguro) return;
 
       const datos = {
@@ -1024,14 +1117,14 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(datos)
       })
-      .then(() => {
-        alert('Parte eliminado correctamente.');
+      .then(async () => {
+        await mostrarAviso('Parte eliminado correctamente.', 'Parte Eliminado', 'exito');
         cerrarDetalle();
         setTimeout(cargarPartes, 800);
       })
-      .catch(err => {
+      .catch(async err => {
         console.error('Error al eliminar:', err);
-        alert('Error al intentar eliminar el parte.');
+        await mostrarAviso('Error al intentar eliminar el parte.', 'Error', 'error');
       });
     }
 
@@ -1826,11 +1919,11 @@
           setTimeout(cargarPartes, 500);
         }, 350);
       })
-      .catch(err => {
+      .catch(async err => {
         clearInterval(intervaloProgreso);
         overlay.classList.add('hidden');
         console.error('Error al guardar:', err);
-        alert('Error al intentar guardar el parte.');
+        await mostrarAviso('Error al intentar guardar el parte.', 'Error al Guardar', 'error');
         btn.disabled = false;
         btn.innerHTML = `<span>Guardar Parte</span>`;
       });
@@ -2077,10 +2170,10 @@
         cerrarModalComponente();
         renderizarComponentes();
         renderizarGridPlantilla();
-        alert('Componente guardado correctamente.');
+        mostrarAviso('Componente guardado correctamente.', 'Componente Guardado', 'exito');
       }).catch(err => {
         console.error(err);
-        alert('Error al guardar el componente.');
+        mostrarAviso('Error al guardar el componente.', 'Error', 'error');
       });
     }
 
@@ -2200,10 +2293,12 @@
 
       cont.innerHTML = html || '<p class="text-xs text-slate-400 italic">No hay historial registrado para este músico.</p>';
       document.getElementById('modalFichaComponente').classList.remove('hidden');
+      bloquearScrollTotal();
     }
 
     function cerrarFichaComponente() {
       document.getElementById('modalFichaComponente').classList.add('hidden');
+      desbloquearScrollTotal();
       componenteFichaActivo = null;
     }
 
@@ -2214,23 +2309,24 @@
       abrirModalComponente(nom);
     }
 
-    function eliminarComponenteDesdeFicha() {
+    async function eliminarComponenteDesdeFicha() {
       if (!componenteFichaActivo) return;
       const nom = componenteFichaActivo;
-      if (!confirm(`¿Deseas eliminar permanentemente a "${nom}" de la plantilla?`)) return;
+      const seguro = await mostrarConfirmacion(`¿Deseas eliminar permanentemente a "${nom}" de la plantilla?`, "Eliminar Componente", true);
+      if (!seguro) return;
 
       fetch(WEB_APP_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accion: "eliminar_componente", nombre: nom })
-      }).then(() => {
+      }).then(async () => {
         PLANTILLA_COMPONENTES = PLANTILLA_COMPONENTES.filter(c => c.toUpperCase() !== nom.toUpperCase());
         componentesBD = componentesBD.filter(c => c.nombre.toUpperCase() !== nom.toUpperCase());
         cerrarFichaComponente();
         renderizarComponentes();
         renderizarGridPlantilla();
-        alert('Componente eliminado con éxito.');
+        await mostrarAviso('Componente eliminado con éxito.', 'Eliminado', 'exito');
       });
     }
     
@@ -2432,6 +2528,25 @@
       </div>
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
         <button onclick="cerrarFichaComponente()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300">Cerrar</button>
+      </div>
+    </div>
+  </div>
+<!-- MODAL DIÁLOGO PERSONALIZADO (REEMPLAZO DE ALERT / CONFIRM) -->
+  <div id="modalDialogo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[95] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 flex flex-col items-center text-center animate-in fade-in zoom-in duration-150">
+      <div id="dlgIconoBox" class="w-14 h-14 rounded-full flex items-center justify-center mb-4">
+        <!-- Icono dinámico inyectado por JS -->
+      </div>
+      <h3 id="dlgTitulo" class="text-xl font-bold text-slate-900 mb-2">Mensaje</h3>
+      <p id="dlgMensaje" class="text-sm text-slate-600 mb-6 leading-relaxed">Detalle del mensaje</p>
+      
+      <div class="flex items-center justify-center gap-3 w-full">
+        <button id="dlgBtnCancelar" type="button" onclick="resolverDialogo(false)" class="hidden flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition border border-slate-200">
+          Cancelar
+        </button>
+        <button id="dlgBtnAceptar" type="button" onclick="resolverDialogo(true)" class="flex-1 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-huelva-700 hover:bg-huelva-800 shadow transition">
+          Aceptar
+        </button>
       </div>
     </div>
   </div>
