@@ -395,6 +395,26 @@
           </div>
         </div>
 
+        <!-- Bloque 3.5: Circunstancias especiales de fuerza mayor -->
+        <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-orange-900">Circunstancias especiales de fuerza mayor</h4>
+              <p class="text-xs text-orange-700">Activar si el acto ha sido suspendido por causa de fuerza mayor</p>
+            </div>
+            <div class="flex items-center space-x-2.5 shrink-0">
+              <button type="button" id="toggleSuspensionBtn" role="switch" aria-checked="false" onclick="alternarSwitchSuspension()" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
+                <span id="toggleSuspensionKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+              </button>
+              <span id="toggleSuspensionTexto" class="text-sm font-bold text-slate-600 w-6">No</span>
+            </div>
+          </div>
+          <div id="boxMotivoSuspension" class="hidden pt-2 border-t border-orange-200/80">
+            <label class="block text-xs font-bold text-orange-900 mb-1.5">Causa de la suspensión (Columna B - Motivos)</label>
+            <select id="motivoSuspension" class="w-full text-base rounded-xl border border-orange-300 bg-white text-slate-800 p-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"></select>
+          </div>
+        </div>
+
         <!-- Bloque 4: Observaciones -->
         <div>
           <label class="block text-sm font-semibold text-slate-800 mb-1.5">Observaciones</label>
@@ -1109,11 +1129,54 @@
       }
     }
 
+    function poblarSelectSuspension(opciones) {
+      const select = document.getElementById('motivoSuspension');
+      if (!select) return;
+      const lista = [...new Set(opciones)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      select.innerHTML = lista.map(op => `<option value="${op}">${op}</option>`).join('');
+    }
+
+    function setSwitchSuspension(activo) {
+      const btn = document.getElementById('toggleSuspensionBtn');
+      const knob = document.getElementById('toggleSuspensionKnob');
+      const texto = document.getElementById('toggleSuspensionTexto');
+      const box = document.getElementById('boxMotivoSuspension');
+      if (!btn || !knob || !texto || !box) return;
+
+      btn.setAttribute('aria-checked', activo ? 'true' : 'false');
+      if (activo) {
+        btn.classList.remove('bg-slate-300');
+        btn.classList.add('bg-orange-500');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+        texto.textContent = 'Sí';
+        texto.classList.remove('text-slate-600');
+        texto.classList.add('text-orange-700');
+        box.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-orange-500');
+        btn.classList.add('bg-slate-300');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+        texto.textContent = 'No';
+        texto.classList.remove('text-orange-700');
+        texto.classList.add('text-slate-600');
+        box.classList.add('hidden');
+      }
+    }
+
+    function alternarSwitchSuspension() {
+      const btn = document.getElementById('toggleSuspensionBtn');
+      const estaActivo = btn && btn.getAttribute('aria-checked') === 'true';
+      setSwitchSuspension(!estaActivo);
+    }
+
     function abrirModal() {
       idParteEnEdicion = null;
       document.getElementById('parteForm').reset();
       establecerFechaActual();
       setEnviadoRRHH('No');
+      setSwitchSuspension(false);
       
       // Inicializar checks: activos marcados, bajas desmarcadas
       const bajas = obtenerComponentesDeBaja();
@@ -1174,6 +1237,12 @@
       document.getElementById('horasFestNoct').value = p.horasFestNoct || '';
       setEnviadoRRHH(p.enviadoPersonal || 'No');
       document.getElementById('observaciones').value = p.observaciones || '';
+      const esSuspendidoEdit = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
+      setSwitchSuspension(esSuspendidoEdit);
+      if (esSuspendidoEdit && p.motivoSuspension) {
+        const selSusp = document.getElementById('motivoSuspension');
+        if (selSusp) selSusp.value = p.motivoSuspension;
+      }
 
       // Parsear ausencias y checkboxes
       const asistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
@@ -1282,8 +1351,15 @@
           if (hashActual === hashNuevo) return; // Sin cambios: no parpadea ni redibuja
         }
 
+        if (data && data.desplegables && Array.isArray(data.desplegables.motivos)) {
+          data.desplegables.motivos.forEach(m => {
+            if (m && !LISTA_MOTIVOS.includes(m)) LISTA_MOTIVOS.push(m);
+          });
+        }
+
         partesRegistrados = nuevos;
         sincronizarListasDesdeDatos();
+        poblarSelectSuspension(data?.desplegables?.motivos || LISTA_MOTIVOS);
         renderizarComponentes();
         renderizarGridPlantilla();
         filtrarPartes();
@@ -1527,14 +1603,23 @@
 
             const numAusencias = plantillaVigente.filter(nombre => !listaAsistentes.includes(nombre.toUpperCase())).length;
 
+            const esSuspendido = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
+            const colorBordeTarjeta = esSuspendido ? 'border-orange-500' : (esParteFuturo ? 'border-red-500' : 'border-emerald-500');
+
             const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
             const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
             html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border-2 ${esParteFuturo ? 'border-red-500' : 'border-emerald-500'} p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border-2 ${colorBordeTarjeta} p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
                 <div>
-                  <h4 class="font-extrabold text-slate-900 text-lg group-hover:text-huelva-700 transition leading-snug">${p.nombreActo || 'Acto sin título'}</h4>
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="font-extrabold text-slate-900 text-lg group-hover:text-huelva-700 transition leading-snug flex items-center gap-1.5">
+                      ${esSuspendido ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-600 font-black text-sm shrink-0">✕</span>' : ''}
+                      <span>${p.nombreActo || 'Acto sin título'}</span>
+                    </h4>
+                    ${esSuspendido ? '<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300 shrink-0">Suspendido</span>' : ''}
+                  </div>
                   <div class="flex items-center justify-between gap-2 mt-2">
-                    <p class="text-sm font-medium text-slate-600 line-clamp-1">${p.motivo || 'Sin motivo especificado'}</p>
+                    <p class="text-sm font-medium text-slate-600 line-clamp-1">${esSuspendido && p.motivoSuspension ? p.motivoSuspension : (p.motivo || 'Sin motivo especificado')}</p>
                     <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-huelva-50 text-huelva-800 border border-huelva-200 shrink-0">
                       ${p.tipo || 'Dedicación'}
                     </span>
@@ -2235,7 +2320,9 @@
         componentes: componentesSeleccionados,
         ausencias: ausenciasDetalle,
         enviadoPersonal: document.getElementById('enviadoPersonal').value,
-        observaciones: document.getElementById('observaciones').value
+        observaciones: document.getElementById('observaciones').value,
+        suspendido: document.getElementById('toggleSuspensionBtn')?.getAttribute('aria-checked') === 'true' ? 'Si' : 'No',
+        motivoSuspension: document.getElementById('toggleSuspensionBtn')?.getAttribute('aria-checked') === 'true' ? (document.getElementById('motivoSuspension')?.value || '') : ''
       };
 
       fetch(WEB_APP_URL, {
