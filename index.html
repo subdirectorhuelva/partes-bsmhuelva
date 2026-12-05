@@ -432,7 +432,7 @@
             <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             <span class="hidden sm:inline">Eliminar</span>
           </button>
-          <button onclick="descargarPDFDirecto()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition">
+          <button id="btnDetDescargarPDF" onclick="descargarPDFDirecto()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition">
             <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
             <span class="hidden sm:inline">PDF</span>
           </button>
@@ -1563,9 +1563,10 @@
                         <span class="text-xs font-bold text-red-600 pl-5.5 mt-0.5">${numAusencias} ${numAusencias === 1 ? 'Ausencia' : 'Ausencias'}</span>
                       </div>
                     `}
+                    ${esParteFuturo ? '' : `
                     <button type="button" onclick="event.stopPropagation(); abrirVisorPDF(${p._idxOriginal})" title="Ver Parte en PDF" class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition shrink-0">
                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-6 4h4"></path></svg>
-                    </button>
+                    </button>`}
                   </div>
                 </div>
               </div>
@@ -1689,9 +1690,20 @@
       contenedorLista.innerHTML = '';
 
       plantillaVigente.forEach(nombre => {
-        const asiste = asistentes.includes(nombre.toUpperCase());
+        const nombreUpper = nombre.toUpperCase();
+        const tieneAusenciaRegistrada = Boolean(ausenciasMap[nombreUpper]);
+        let asiste = asistentes.includes(nombreUpper);
+
+        if (esParteFuturo && !asiste && !tieneAusenciaRegistrada) {
+          const infoComp = componentesBD.find(c => c.nombre.toUpperCase() === nombreUpper);
+          const estadoEval = infoComp ? evaluarEstadoSegunFechaAlta(infoComp) : { estado: 'Activo' };
+          if (estadoEval.estado !== 'Baja') {
+            asiste = true;
+          }
+        }
+
         if (asiste) contadorAsistentes++;
-        const motivoAus = ausenciasMap[nombre.toUpperCase()] || 'Ausencia';
+        const motivoAus = ausenciasMap[nombreUpper] || 'Ausencia';
 
         const div = document.createElement('div');
         div.className = `flex items-center justify-between p-2 rounded-lg border text-xs ${
@@ -1709,6 +1721,7 @@
       document.getElementById('detResumenAsistencia').textContent = `${contadorAsistentes} de ${plantillaVigente.length} componentes`;
 
       const boxFuturo = document.getElementById('detFuturoAsistenciaBox');
+      const btnDetPDF = document.getElementById('btnDetDescargarPDF');
       if (esParteFuturo) {
         boxFuturo.classList.remove('hidden');
         setSwitchDetFuturo(false);
@@ -1716,6 +1729,7 @@
         boxFuturo.classList.add('hidden');
         contenedorLista.classList.remove('hidden');
         document.getElementById('detResumenAsistencia').classList.remove('hidden');
+        if (btnDetPDF) btnDetPDF.classList.remove('hidden');
       }
 
       document.getElementById('modalDetalle').classList.remove('hidden');
@@ -1728,6 +1742,7 @@
       const texto = document.getElementById('toggleDetFuturoTexto');
       const lista = document.getElementById('detListaAsistentes');
       const resumen = document.getElementById('detResumenAsistencia');
+      const btnDetPDF = document.getElementById('btnDetDescargarPDF');
       if (!btn || !knob || !texto || !lista || !resumen) return;
 
       btn.setAttribute('aria-checked', mostrar ? 'true' : 'false');
@@ -1741,6 +1756,7 @@
         texto.classList.add('text-huelva-700');
         lista.classList.remove('hidden');
         resumen.classList.remove('hidden');
+        if (btnDetPDF) btnDetPDF.classList.remove('hidden');
       } else {
         btn.classList.remove('bg-huelva-700');
         btn.classList.add('bg-slate-300');
@@ -1751,6 +1767,7 @@
         texto.classList.add('text-slate-600');
         lista.classList.add('hidden');
         resumen.classList.add('hidden');
+        if (btnDetPDF) btnDetPDF.classList.add('hidden');
       }
     }
 
@@ -1830,12 +1847,42 @@
         } catch(e) {}
       }
 
-      const filasTabla = PLANTILLA_COMPONENTES.map(nombre => {
-        const asiste = asistentes.includes(nombre.toUpperCase());
+      const hoyPDF = new Date();
+      hoyPDF.setHours(0, 0, 0, 0);
+      const dActoPDF = p.fechaActo ? new Date(p.fechaActo) : null;
+      if (dActoPDF && !isNaN(dActoPDF.getTime())) dActoPDF.setHours(0, 0, 0, 0);
+      const esParteFuturoPDF = dActoPDF && !isNaN(dActoPDF.getTime()) && dActoPDF > hoyPDF;
+
+      const plantillaVigentePDF = PLANTILLA_COMPONENTES.filter(nombre => {
+        if (!dActoPDF || isNaN(dActoPDF.getTime())) return true;
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        if (info && info.fechaIncorporacion) {
+          const dInc = new Date(info.fechaIncorporacion);
+          if (!isNaN(dInc.getTime())) {
+            dInc.setHours(0, 0, 0, 0);
+            return dInc <= dActoPDF;
+          }
+        }
+        return true;
+      });
+
+      const filasTabla = plantillaVigentePDF.map(nombre => {
+        const nombreUpper = nombre.toUpperCase();
+        const tieneAusenciaRegistrada = Boolean(ausenciasMap[nombreUpper]);
+        let asiste = asistentes.includes(nombreUpper);
+
+        if (esParteFuturoPDF && !asiste && !tieneAusenciaRegistrada) {
+          const infoComp = componentesBD.find(c => c.nombre.toUpperCase() === nombreUpper);
+          const estadoEval = infoComp ? evaluarEstadoSegunFechaAlta(infoComp) : { estado: 'Activo' };
+          if (estadoEval.estado !== 'Baja') {
+            asiste = true;
+          }
+        }
+
         return [
           nombre,
           asiste ? 'Si' : 'No',
-          asiste ? '' : (ausenciasMap[nombre.toUpperCase()] || 'Ausencia')
+          asiste ? '' : (ausenciasMap[nombreUpper] || 'Ausencia')
         ];
       });
 
