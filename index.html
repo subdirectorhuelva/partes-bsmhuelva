@@ -76,29 +76,36 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex antialiased text-base overflow-x-hidden">
 
-  <!-- MENÚ LATERAL IZQUIERDO (Estilo Mis Gastos con colapso a solo iconos) -->
-  <aside id="sidebarMenu" class="w-64 bg-[#0e1726] text-slate-300 flex flex-col shrink-0 min-h-screen transition-all duration-300 z-40 border-r border-slate-800">
+  <!-- TELÓN DE FONDO PARA MÓVIL (CIERRA EL MENÚ AL PULSAR FUERA) -->
+  <div id="sidebarBackdrop" onclick="cerrarSidebarMovil()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+  <!-- MENÚ LATERAL IZQUIERDO (Oculto en móvil, deslizable con 3 rayas) -->
+  <aside id="sidebarMenu" class="fixed inset-y-0 left-0 -translate-x-full md:relative md:translate-x-0 w-64 bg-[#0e1726] text-slate-300 flex flex-col shrink-0 min-h-screen transition-transform duration-300 z-50 md:z-40 border-r border-slate-800">
     <div class="h-20 flex items-center justify-between px-4 border-b border-slate-800/80">
       <div class="flex items-center space-x-3 overflow-hidden">
-        <div class="w-12 h-12 rounded-2xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm border border-slate-700/60 overflow-hidden">
-          <img id="logoBandaSidebar" src="./img/logo-bsmh.png" alt="BSM Huelva" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='./img/logo-huelva.png';">
+        <div class="w-12 h-12 rounded-2xl bg-black p-1 flex items-center justify-center shrink-0 shadow-sm border border-slate-700 overflow-hidden">
+          <img id="logoBandaSidebar" src="./img/favicon-512x512.png" alt="BSM Huelva" class="w-full h-full object-contain">
         </div>
         <div class="sidebar-text leading-tight overflow-hidden">
-          <h2 class="text-white font-extrabold text-sm tracking-wide truncate">BSM Huelva</h2>
-          <span class="text-xs text-slate-400 font-medium truncate block">Gestión Oficial</span>
+          <h2 class="text-white font-extrabold text-sm tracking-wide truncate">BSMHuelva</h2>
+          <span class="text-xs text-slate-400 font-medium truncate block">Menú</span>
         </div>
       </div>
-      <!-- Flecha para alternar colapsado/expandido -->
-      <button type="button" onclick="toggleSidebarMenu()" title="Ocultar/Mostrar menú" class="p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 ml-1">
+      <!-- Botón de flecha colapso (visible solo en escritorio) -->
+      <button type="button" onclick="toggleSidebarMenu()" title="Ocultar/Mostrar menú" class="hidden md:flex p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 ml-1">
         <svg id="sidebarArrowIcon" class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
         </svg>
+      </button>
+      <!-- Botón X para cerrar en móvil -->
+      <button type="button" onclick="cerrarSidebarMovil()" class="flex md:hidden p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
     </div>
 
     <!-- Navegación -->
     <nav class="flex-1 px-2.5 py-6 space-y-1.5">
-      <button onclick="cambiarSeccion('historial')" id="navHistorial" title="Historial de Partes" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold bg-[#1b263b] text-white shadow-sm transition">
+      <button onclick="cambiarSeccion('historial'); cerrarSidebarMovil();" id="navHistorial" title="Historial de Partes" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold bg-[#1b263b] text-white shadow-sm transition">
         <div class="flex items-center space-x-3 min-w-0">
           <svg class="w-5 h-5 text-huelva-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -108,7 +115,7 @@
         <span id="badgeTotalPartes" class="sidebar-text text-xs px-2 py-0.5 rounded-full bg-huelva-700 text-white font-bold ml-1.5 shrink-0">0</span>
       </button>
 
-      <button onclick="cambiarSeccion('plantilla')" id="navPlantilla" title="Gestionar Plantilla" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+      <button onclick="cambiarSeccion('plantilla'); cerrarSidebarMovil();" id="navPlantilla" title="Gestionar Plantilla" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
         <div class="flex items-center space-x-3 min-w-0">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -123,13 +130,20 @@
   <!-- ÁREA DE CONTENIDO A LA DERECHA -->
   <div class="flex-1 flex flex-col min-w-0 min-h-screen">
     
-    <!-- CABECERA PRINCIPAL (Con Logo Oficial de Huelva Restaurado) -->
+    <!-- CABECERA PRINCIPAL (Con botón hamburguesa para móvil) -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-20">
           
-          <div class="flex items-center space-x-4">
-            <img id="logoPrincipal" src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-12 w-auto object-contain block shrink-0" onerror="this.style.opacity='0.4'">
+          <div class="flex items-center space-x-3 sm:space-x-4">
+            <!-- BOTÓN 3 RAYAS (HAMBURGUESA) PARA IPHONE / MÓVIL -->
+            <button type="button" onclick="abrirSidebarMovil()" class="md:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition shrink-0" title="Abrir menú">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+            </button>
+
+            <img id="logoPrincipal" src="./img/logo-huelva.png" alt="Ayuntamiento de Huelva" class="h-10 sm:h-12 w-auto object-contain block shrink-0" onerror="this.style.opacity='0.4'">
             <div class="border-l border-slate-200 pl-4 hidden sm:block">
               <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-tight">Banda Sinfónica Municipal de Huelva</h1>
               <p class="text-sm font-semibold text-huelva-700 uppercase tracking-wider">Gestión Oficial de Partes de Trabajo</p>
@@ -346,6 +360,7 @@
             <div>
               <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider">3. Asistencia de Componentes</h4>
               <p class="text-sm text-slate-600">Selecciona "Si" en el selector inferior si hay alguna ausencia</p>
+              <p id="avisoComponentesDeBaja" class="hidden text-xs font-bold text-red-600 mt-1 flex items-center gap-1"></p>
             </div>
             <div class="flex items-center space-x-2.5 self-start sm:self-auto">
               <span class="text-sm font-semibold text-slate-700">¿Ausencia?</span>
@@ -1012,10 +1027,60 @@
       }
     }
 
+    function obtenerComponentesDeBaja() {
+      return PLANTILLA_COMPONENTES.filter(nombre => {
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        if (!info) return false;
+        const estadoEval = evaluarEstadoSegunFechaAlta(info);
+        return estadoEval.estado === 'Baja';
+      });
+    }
+
+    function actualizarAvisoComponentesDeBaja() {
+      const el = document.getElementById('avisoComponentesDeBaja');
+      if (!el) return;
+      const bajas = obtenerComponentesDeBaja();
+      if (bajas.length > 0) {
+        const texto = bajas.length === 1 
+          ? "Actualmente hay 1 componente de baja para este parte" 
+          : `Actualmente hay ${bajas.length} componentes de baja para este parte`;
+        el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> ${texto}`;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = "";
+        el.classList.add('hidden');
+      }
+    }
+
+    function aplicarDesmarcadoBajas() {
+      const bajas = obtenerComponentesDeBaja();
+      PLANTILLA_COMPONENTES.forEach((nombre, idx) => {
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        const estadoEval = info ? evaluarEstadoSegunFechaAlta(info) : { estado: 'Activo' };
+        const estaDeBaja = estadoEval.estado === 'Baja';
+        const cb = document.querySelector(`.componente-check[value="${nombre}"]`);
+
+        if (cb) {
+          if (estaDeBaja) {
+            cb.checked = false;
+            toggleMotivoAusencia(idx, false);
+            const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
+            if (selectMotivo) {
+              selectMotivo.value = estadoEval.motivo || (info && info.motivoBaja) || 'Baja médica';
+            }
+          }
+        }
+      });
+    }
+
     function alternarSwitchAusencia() {
       const btn = document.getElementById('toggleAusenciaBtn');
       const estaActivo = btn && btn.getAttribute('aria-checked') === 'true';
-      setSwitchAusencia(!estaActivo);
+      const nuevoEstado = !estaActivo;
+      setSwitchAusencia(nuevoEstado);
+      if (nuevoEstado) {
+        aplicarDesmarcadoBajas();
+      }
     }
 
     function abrirModal() {
@@ -1023,9 +1088,30 @@
       document.getElementById('parteForm').reset();
       establecerFechaActual();
       setEnviadoRRHH('No');
+      
+      // Inicializar checks: activos marcados, bajas desmarcadas
+      const bajas = obtenerComponentesDeBaja();
+      document.getElementById('checkTodos').checked = (bajas.length === 0);
+      
+      PLANTILLA_COMPONENTES.forEach((nombre, idx) => {
+        const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+        const estadoEval = info ? evaluarEstadoSegunFechaAlta(info) : { estado: 'Activo' };
+        const estaDeBaja = estadoEval.estado === 'Baja';
+        const cb = document.querySelector(`.componente-check[value="${nombre}"]`);
+        if (cb) {
+          cb.checked = !estaDeBaja;
+          toggleMotivoAusencia(idx, !estaDeBaja);
+          if (estaDeBaja) {
+            const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
+            if (selectMotivo) selectMotivo.value = estadoEval.motivo || 'Baja médica';
+          }
+        }
+      });
+
+      // Por defecto siempre en "No", el usuario lo desplegará cuando lo desee
       setSwitchAusencia(false);
-      document.getElementById('checkTodos').checked = true;
-      alternarTodos(document.getElementById('checkTodos'));
+      actualizarAvisoComponentesDeBaja();
+
       document.getElementById('btnEnviar').innerHTML = `<span>Guardar Parte</span>`;
       document.getElementById('modalFormulario').classList.remove('hidden');
       document.body.classList.add('modal-abierto');
@@ -1849,8 +1935,10 @@
       btn.disabled = true;
 
       const overlay = document.getElementById('overlayGuardandoParte');
+      const tituloOverlay = document.getElementById('tituloOverlayProgreso');
       const barra = document.getElementById('barraProgresoGuardado');
       const textoPct = document.getElementById('textoProgresoGuardado');
+      if (tituloOverlay) tituloOverlay.textContent = 'Guardando parte...';
       let progreso = 5;
       barra.style.width = '5%';
       textoPct.textContent = '5%';
@@ -1931,7 +2019,24 @@
 
 // GESTIÓN DE PLANTILLA (ALTAS, BAJAS, MODIFICACIONES Y RESUMEN INDIVIDUAL)
 
-    // Función para alternar el menú lateral plegado (solo iconos) / expandido
+    // Control de apertura y cierre del menú en versión móvil (iPhone)
+    function abrirSidebarMovil() {
+      const aside = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (aside) aside.classList.remove('-translate-x-full');
+      if (backdrop) backdrop.classList.remove('hidden');
+      bloquearScrollTotal();
+    }
+
+    function cerrarSidebarMovil() {
+      const aside = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (aside) aside.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+      desbloquearScrollTotal();
+    }
+
+    // Función para alternar el menú lateral plegado (solo iconos) / expandido en PC / Escritorio
     function toggleSidebarMenu() {
       const aside = document.getElementById('sidebarMenu');
       const arrow = document.getElementById('sidebarArrowIcon');
@@ -2118,6 +2223,30 @@
 
     function guardarComponente(e) {
       e.preventDefault();
+
+      const btn = document.getElementById('btnGuardarComp');
+      if (btn) btn.disabled = true;
+
+      const overlay = document.getElementById('overlayGuardandoParte');
+      const tituloOverlay = document.getElementById('tituloOverlayProgreso');
+      const barra = document.getElementById('barraProgresoGuardado');
+      const textoPct = document.getElementById('textoProgresoGuardado');
+      if (tituloOverlay) tituloOverlay.textContent = 'Guardando componente...';
+
+      let progreso = 5;
+      barra.style.width = '5%';
+      textoPct.textContent = '5%';
+      overlay.classList.remove('hidden');
+
+      const intervaloProgreso = setInterval(() => {
+        if (progreso < 90) {
+          progreso += Math.floor(Math.random() * 12) + 5;
+          if (progreso > 90) progreso = 90;
+          barra.style.width = `${progreso}%`;
+          textoPct.textContent = `${progreso}%`;
+        }
+      }, 150);
+
       const nombre = document.getElementById('compNombre').value.trim().toUpperCase();
       const nombreOriginal = document.getElementById('compNombreOriginal').value;
       const fechaIncorporacion = document.getElementById('compFechaIncorporacion').value;
@@ -2145,33 +2274,45 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(datos)
       }).then(() => {
-        if (nombreOriginal) {
-          const idx = PLANTILLA_COMPONENTES.indexOf(nombreOriginal);
-          if (idx !== -1) PLANTILLA_COMPONENTES[idx] = nombre;
-        } else if (!PLANTILLA_COMPONENTES.includes(nombre)) {
-          PLANTILLA_COMPONENTES.push(nombre);
-        }
-        PLANTILLA_COMPONENTES.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+        clearInterval(intervaloProgreso);
+        barra.style.width = '100%';
+        textoPct.textContent = '100%';
 
-        const compIdx = componentesBD.findIndex(c => c.nombre.toUpperCase() === (nombreOriginal || nombre).toUpperCase());
-        const obj = { 
-          nombre, 
-          fechaIncorporacion,
-          estado, 
-          motivoBaja: estado === 'Baja' ? motivoBaja : '', 
-          fechaAlta: estado === 'Baja' ? (sinDeterminar ? '' : fechaAlta) : '',
-          sinDeterminar: estado === 'Baja' ? sinDeterminar : false,
-          observaciones: obs 
-        };
-        if (compIdx !== -1) componentesBD[compIdx] = obj;
-        else componentesBD.push(obj);
-        componentesBD.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          if (btn) btn.disabled = false;
 
-        cerrarModalComponente();
-        renderizarComponentes();
-        renderizarGridPlantilla();
-        mostrarAviso('Componente guardado correctamente.', 'Componente Guardado', 'exito');
+          if (nombreOriginal) {
+            const idx = PLANTILLA_COMPONENTES.indexOf(nombreOriginal);
+            if (idx !== -1) PLANTILLA_COMPONENTES[idx] = nombre;
+          } else if (!PLANTILLA_COMPONENTES.includes(nombre)) {
+            PLANTILLA_COMPONENTES.push(nombre);
+          }
+          PLANTILLA_COMPONENTES.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+          const compIdx = componentesBD.findIndex(c => c.nombre.toUpperCase() === (nombreOriginal || nombre).toUpperCase());
+          const obj = { 
+            nombre, 
+            fechaIncorporacion,
+            estado, 
+            motivoBaja: estado === 'Baja' ? motivoBaja : '', 
+            fechaAlta: estado === 'Baja' ? (sinDeterminar ? '' : fechaAlta) : '',
+            sinDeterminar: estado === 'Baja' ? sinDeterminar : false,
+            observaciones: obs 
+          };
+          if (compIdx !== -1) componentesBD[compIdx] = obj;
+          else componentesBD.push(obj);
+          componentesBD.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
+
+          cerrarModalComponente();
+          renderizarComponentes();
+          renderizarGridPlantilla();
+          mostrarAviso('Componente guardado correctamente.', 'Componente Guardado', 'exito');
+        }, 350);
       }).catch(err => {
+        clearInterval(intervaloProgreso);
+        overlay.classList.add('hidden');
+        if (btn) btn.disabled = false;
         console.error(err);
         mostrarAviso('Error al guardar el componente.', 'Error', 'error');
       });
@@ -2389,7 +2530,7 @@
       <div id="visorPDFPaginas" class="inline-block min-w-full text-center"></div>
     </div>
   </div>
-<!-- OVERLAY: PROGRESO AL GUARDAR PARTE -->
+<!-- OVERLAY: PROGRESO AL GUARDAR -->
   <div id="overlayGuardandoParte" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[80] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center space-y-4">
       <div class="mx-auto w-12 h-12 rounded-full bg-huelva-50 text-huelva-700 flex items-center justify-center">
@@ -2399,7 +2540,7 @@
         </svg>
       </div>
       <div>
-        <h3 class="text-lg font-bold text-slate-900">Guardando parte...</h3>
+        <h3 id="tituloOverlayProgreso" class="text-lg font-bold text-slate-900">Guardando...</h3>
         <p id="textoProgresoGuardado" class="text-sm font-extrabold text-huelva-700 mt-1">0%</p>
       </div>
       <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
