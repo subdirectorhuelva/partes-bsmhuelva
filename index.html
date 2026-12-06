@@ -47,9 +47,10 @@
     }
 
     /* Bloqueo total de scroll del fondo cuando un modal está abierto */
+    html.modal-abierto,
     body.modal-abierto {
       overflow: hidden !important;
-      touch-action: none;
+      overscroll-behavior: none;
     }
   </style>
 
@@ -264,7 +265,7 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
           </span>
           <div>
-            <h3 class="text-xl font-bold text-slate-900">Nuevo Parte</h3>
+            <h3 id="modalFormularioTitulo" class="text-xl font-bold text-slate-900">Nuevo Parte</h3>
             <p class="text-sm text-slate-500">Introduce todos los detalles del parte</p>
           </div>
         </div>
@@ -567,16 +568,16 @@
     }
 
     function bloquearScrollTotal() {
+      document.documentElement.classList.add('modal-abierto');
       document.body.classList.add('modal-abierto');
-      window.addEventListener('touchmove', prevenirScrollFondo, { passive: false });
     }
 
     function desbloquearScrollTotal() {
       // Solo desbloquea si no hay otros modales abiertos de fondo
-      const algunModalAbierto = document.querySelectorAll('#modalFormulario:not(.hidden), #modalDetalle:not(.hidden), #modalComponente:not(.hidden), #modalFichaComponente:not(.hidden), #modalVisorPDF:not(.hidden)').length > 0;
+      const algunModalAbierto = document.querySelectorAll('#modalFormulario:not(.hidden), #modalDetalle:not(.hidden), #modalComponente:not(.hidden), #modalFichaComponente:not(.hidden), #modalVisorPDF:not(.hidden), #modalAgregarOpcion:not(.hidden)').length > 0;
       if (!algunModalAbierto) {
+        document.documentElement.classList.remove('modal-abierto');
         document.body.classList.remove('modal-abierto');
-        window.removeEventListener('touchmove', prevenirScrollFondo);
       }
     }
 
@@ -736,11 +737,13 @@
       const input = document.getElementById('modalOpcionInput');
       input.value = '';
       document.getElementById('modalAgregarOpcion').classList.remove('hidden');
+      bloquearScrollTotal();
       setTimeout(() => input.focus(), 100);
     }
 
     function cancelarModalOpcion() {
       document.getElementById('modalAgregarOpcion').classList.add('hidden');
+      desbloquearScrollTotal();
       if (tipoOpcionEnCreacion === 'ausencia') {
         if (elementoSelectAusenciaPrevio) {
           elementoSelectAusenciaPrevio.value = (valorPrevioSelect && valorPrevioSelect !== '__NUEVO__') 
@@ -783,6 +786,7 @@
       }
 
       document.getElementById('modalAgregarOpcion').classList.add('hidden');
+      desbloquearScrollTotal();
       tipoOpcionEnCreacion = null;
       elementoSelectAusenciaPrevio = null;
     }
@@ -1201,6 +1205,7 @@
       setSwitchAusencia(false);
       actualizarAvisoComponentesDeBaja();
 
+      document.getElementById('modalFormularioTitulo').textContent = 'Nuevo Parte';
       document.getElementById('btnEnviar').innerHTML = `<span>Guardar Parte</span>`;
       document.getElementById('modalFormulario').classList.remove('hidden');
       document.body.classList.add('modal-abierto');
@@ -1213,16 +1218,37 @@
       idParteEnEdicion = null;
     }
 
+    function normalizarFechaISO(valor) {
+      if (!valor) return '';
+      const str = String(valor).trim();
+      const matchISO = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (matchISO) {
+        return `${matchISO[1]}-${matchISO[2].padStart(2, '0')}-${matchISO[3].padStart(2, '0')}`;
+      }
+      const matchES = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (matchES) {
+        return `${matchES[3]}-${matchES[2].padStart(2, '0')}-${matchES[1].padStart(2, '0')}`;
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
     // MODIFICAR PARTE
     function editarParteActual() {
       if (!parteSeleccionadoActivo) return;
       const p = parteSeleccionadoActivo;
       idParteEnEdicion = p.idParte || p._idxOriginal;
+      document.getElementById('modalFormularioTitulo').textContent = 'Modificar Parte';
 
       // Cargar datos en el formulario
-      document.getElementById('fechaActo').value = p.fechaActo || '';
-      actualizarDiaSemana(p.fechaActo || '');
-      document.getElementById('fechaAviso').value = p.fechaAviso || '';
+      const fechaActoISO = normalizarFechaISO(p.fechaActo);
+      const fechaAvisoISO = normalizarFechaISO(p.fechaAviso);
+      document.getElementById('fechaActo').value = fechaActoISO;
+      actualizarDiaSemana(fechaActoISO);
+      document.getElementById('fechaAviso').value = fechaAvisoISO;
       document.getElementById('diasPreaviso').value = p.diasPreaviso || '';
       calcularDiasPreaviso();
       document.getElementById('nombreActo').value = p.nombreActo || '';
@@ -1276,6 +1302,7 @@
       document.getElementById('btnEnviar').innerHTML = `<span>Actualizar Parte</span>`;
       cerrarDetalle();
       document.getElementById('modalFormulario').classList.remove('hidden');
+      bloquearScrollTotal();
     }
 
     // ELIMINAR PARTE
@@ -2538,6 +2565,7 @@
         boxBaja.classList.add('hidden');
       }
       document.getElementById('modalComponente').classList.remove('hidden');
+      bloquearScrollTotal();
     }
 
     function toggleMotivoBajaInput(val) {
@@ -2556,6 +2584,7 @@
 
     function cerrarModalComponente() {
       document.getElementById('modalComponente').classList.add('hidden');
+      desbloquearScrollTotal();
     }
 
     function guardarComponente(e) {
