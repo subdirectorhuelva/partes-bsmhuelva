@@ -438,9 +438,10 @@
       
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <div class="flex items-center space-x-2">
+          <div class="flex items-center flex-wrap gap-2">
             <span id="detBadgeTipo" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-huelva-100 text-huelva-800">Dedicación</span>
             <span id="detBadgeRRHH" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">RRHH: No</span>
+            <span id="detBadgeSuspendido" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300">✕ Suspendido</span>
           </div>
           <h3 class="text-xl font-bold text-slate-900 mt-1" id="detNombreActo">-</h3>
         </div>
@@ -1742,6 +1743,17 @@
       badgeRRHH.className = esRRHH 
         ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
         : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300";
+
+      const badgeSusp = document.getElementById('detBadgeSuspendido');
+      const esSuspendidoDet = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
+      if (badgeSusp) {
+        if (esSuspendidoDet) {
+          badgeSusp.textContent = p.motivoSuspension ? `✕ Suspendido: ${p.motivoSuspension}` : '✕ Suspendido';
+          badgeSusp.classList.remove('hidden');
+        } else {
+          badgeSusp.classList.add('hidden');
+        }
+      }
 
       const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
       document.getElementById('detFecha').textContent = `${diaSemana}, ${fechaFormatted}`;
