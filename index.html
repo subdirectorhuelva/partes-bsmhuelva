@@ -191,18 +191,56 @@
         </div>
       </div>
 
-      <div class="mt-4 flex justify-end">
-        <div class="inline-flex items-center space-x-2 bg-white border border-slate-300 rounded-xl px-3 py-1.5 shadow-sm">
-          <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
-          <select id="ordenSelect" onchange="filtrarPartes()" class="text-sm font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer">
-            <option value="fecha_desc">Parte más reciente</option>
-            <option value="fecha_asc">Parte más antiguo</option>
-            <option value="mes_desc">Mes más reciente</option>
-            <option value="mes_asc">Mes más antiguo</option>
-            <option value="anio_desc">Año más reciente</option>
-            <option value="anio_asc">Año más antiguo</option>
-          </select>
+      <!-- BARRA DE NAVEGACIÓN Y FILTROS -->
+      <div class="mt-4 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2.5">
+        
+        <!-- FILA 1: CARRUSEL MENSUAL LIMPIO Y PROTAGONISTA (< MES AÑO >) -->
+        <div class="flex items-center justify-between sm:justify-center sm:gap-3 select-none w-full">
+          <button type="button" onclick="navegarMesRelativo(-1)" title="Mes anterior (Flecha Izquierda)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95 shrink-0 shadow-2xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+
+          <div id="btnPildoraMesAnio" ondblclick="abrirModalSeleccionarFecha()" onclick="manejarPulsacionMesAnio(event)" title="Doble clic para seleccionar mes y año" class="flex-1 sm:flex-initial px-4 sm:px-8 h-10 bg-slate-50 border border-slate-200 hover:border-huelva-500 rounded-full cursor-pointer transition flex items-center justify-center shadow-2xs group min-w-0">
+            <span id="textoMesAnioActivo" class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-huelva-700 tracking-wide uppercase truncate text-center">DICIEMBRE 2026</span>
+          </div>
+
+          <button type="button" onclick="navegarMesRelativo(1)" title="Mes siguiente (Flecha Derecha)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95 shrink-0 shadow-2xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+          </button>
         </div>
+
+        <!-- FILA 2: ENSAYOS (IZQ) | RECIENTES (CENTRO) | HOY (DCH) -->
+        <div class="flex items-center justify-between gap-1.5 sm:gap-3 pt-2.5 border-t border-slate-100 select-none">
+          
+          <!-- 1. Izquierda: Interruptor iOS Ensayos/Estudio -->
+          <div class="inline-flex items-center space-x-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-2.5 py-1.5 shrink-0">
+            <span class="text-[11px] sm:text-xs font-bold text-slate-700">Ensayos</span>
+            <button type="button" id="toggleFiltroEnsayosBtn" role="switch" aria-checked="true" onclick="alternarFiltroEnsayos()" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none">
+              <span id="toggleFiltroEnsayosKnob" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-4"></span>
+            </button>
+            <span id="toggleFiltroEnsayosTexto" class="text-[11px] sm:text-xs font-black text-emerald-700 w-4">SÍ</span>
+          </div>
+
+          <!-- 2. Centro: Selector de Orden (Recientes) -->
+          <div class="inline-flex items-center space-x-1 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-2.5 py-1.5 min-w-0">
+            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
+            <select id="ordenSelect" onchange="filtrarPartes()" class="text-[11px] sm:text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer truncate">
+              <option value="fecha_desc">Recientes</option>
+              <option value="fecha_asc">Antiguos</option>
+            </select>
+          </div>
+
+          <!-- 3. Derecha: Botón Hoy -->
+          <button type="button" onclick="irAMesActual()" title="Ir al mes y año actual" class="h-8 px-2.5 sm:px-3 flex items-center space-x-1.5 rounded-xl bg-huelva-50 hover:bg-huelva-100 text-huelva-700 border border-huelva-200 transition active:scale-95 shrink-0 shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <span class="text-[11px] sm:text-xs font-black uppercase">Hoy</span>
+          </button>
+
+        </div>
+
+        <!-- CONTADOR DINÁMICO DE PARTES (TOTALES / FILTRADOS) -->
+        <div id="contadorPartesMesInfo" class="text-center text-xs font-semibold text-slate-500 pt-1 select-none"></div>
+
       </div>
 
       <div id="contenedorPartes" class="mt-4 space-y-10">
@@ -1419,6 +1457,50 @@
       return "--:--";
     }
 
+    function parsearHorasADecimal(val) {
+      if (!val) return 0;
+      var s = String(val).trim();
+      if (!s || s === '--:--') return 0;
+      if (s.indexOf(':') !== -1) {
+        var partes = s.split(':').map(Number);
+        return (isNaN(partes[0]) ? 0 : partes[0]) + ((isNaN(partes[1]) ? 0 : partes[1]) / 60);
+      }
+      var num = parseFloat(s.replace(',', '.'));
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatearHorasDecimal(horasDec) {
+      var h = Math.floor(horasDec);
+      var m = Math.round((horasDec - h) * 60);
+      return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function calcularHorasDedicacionMes(partesMes) {
+      var total = 0;
+      partesMes.forEach(function(p) {
+        var hDed = parsearHorasADecimal(p.horasDedicacion);
+        if (hDed > 0) {
+          total += hDed;
+        } else {
+          // Si no tiene horas de dedicación numéricas explícitas pero el tipo o motivo es "Dedicación", computa el horario
+          var tipoStr = (p.tipo || '').toLowerCase();
+          var motStr = (p.motivo || '').toLowerCase();
+          var esDed = tipoStr.indexOf('dedicación') !== -1 || tipoStr.indexOf('dedicacion') !== -1 ||
+                      motStr.indexOf('dedicación') !== -1 || motStr.indexOf('dedicacion') !== -1;
+          if (esDed && p.horaInicio && p.horaFin) {
+            var pIni = p.horaInicio.split(':').map(Number);
+            var pFin = p.horaFin.split(':').map(Number);
+            if (!isNaN(pIni[0]) && !isNaN(pFin[0])) {
+              var diff = (pFin[0] * 60 + (pFin[1] || 0)) - (pIni[0] * 60 + (pIni[1] || 0));
+              if (diff < 0) diff += 24 * 60;
+              total += diff / 60;
+            }
+          }
+        }
+      });
+      return total;
+    }
+
     function formatearFechaLegible(fechaISO) {
       if (!fechaISO) return "Sin fecha";
       var d = new Date(fechaISO);
@@ -1437,267 +1519,375 @@
       return { diaSemana: diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1), fechaFormatted };
     }
 
-    const ordenPorMes = {};
-    const aniosAbiertosEstado = {};
-    const mesesAbiertosEstado = {};
+    const MESES_NOMBRES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    
+    // Estado inicial: Mes y Año actual
+    let anioNavegacionActual = new Date().getFullYear();
+    let mesNavegacionActual = new Date().getMonth(); // 0 a 11
+    let ultimoClickMesAnio = 0; // Control de doble toque táctil en móviles
 
-    function cambiarOrdenMes(claveMes, direccion, event) {
-      if (event) event.stopPropagation();
-      ordenPorMes[claveMes] = direccion;
+    function actualizarTextoPildoraMesAnio() {
+      const el = document.getElementById('textoMesAnioActivo');
+      if (el) {
+        el.textContent = `${MESES_NOMBRES[mesNavegacionActual]} ${anioNavegacionActual}`.toUpperCase();
+      }
+    }
+
+    function navegarMesRelativo(delta) {
+      mesNavegacionActual += delta;
+      if (mesNavegacionActual < 0) {
+        mesNavegacionActual = 11;
+        anioNavegacionActual--;
+      } else if (mesNavegacionActual > 11) {
+        mesNavegacionActual = 0;
+        anioNavegacionActual++;
+      }
+      actualizarTextoPildoraMesAnio();
       filtrarPartes();
     }
 
-    // Alternar visibilidad de Años y Meses tipo Acordeón
-    function toggleAcordeon(idContenido, idFlecha) {
-      const el = document.getElementById(idContenido);
-      const icon = document.getElementById(idFlecha);
-      if (!el) return;
+    // Navegación con flechas del teclado en PC (← / →)
+    window.addEventListener('keydown', (e) => {
+      const esInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      const algunModalAbierto = document.querySelectorAll('#modalFormulario:not(.hidden), #modalDetalle:not(.hidden), #modalComponente:not(.hidden), #modalFichaComponente:not(.hidden), #modalVisorPDF:not(.hidden), #modalAgregarOpcion:not(.hidden), #modalSeleccionarFecha:not(.hidden)').length > 0;
+      if (esInput || algunModalAbierto) return;
 
-      const abrir = el.classList.contains('hidden');
-      if (abrir) {
-        el.classList.remove('hidden');
-        if (icon) icon.classList.add('rotate-180');
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navegarMesRelativo(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navegarMesRelativo(1);
+      }
+    });
+
+    // Soporte para doble clic o doble pulsación rápida en móvil
+    function manejarPulsacionMesAnio(e) {
+      const ahora = new Date().getTime();
+      const diff = ahora - ultimoClickMesAnio;
+      if (diff < 350 && diff > 0) {
+        abrirModalSeleccionarFecha();
+      }
+      ultimoClickMesAnio = ahora;
+    }
+
+    // Control de visualización de Ensayos / Estudio (Por defecto Sí)
+    let mostrarEnsayosYEstudio = true;
+
+    function alternarFiltroEnsayos() {
+      mostrarEnsayosYEstudio = !mostrarEnsayosYEstudio;
+      const btn = document.getElementById('toggleFiltroEnsayosBtn');
+      const knob = document.getElementById('toggleFiltroEnsayosKnob');
+      const texto = document.getElementById('toggleFiltroEnsayosTexto');
+
+      if (mostrarEnsayosYEstudio) {
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none";
+        knob.className = "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5";
+        texto.textContent = "SÍ";
+        texto.className = "text-xs font-black text-emerald-700 w-5";
       } else {
-        el.classList.add('hidden');
-        if (icon) icon.classList.remove('rotate-180');
+        btn.setAttribute('aria-checked', 'false');
+        btn.className = "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none";
+        knob.className = "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0";
+        texto.textContent = "NO";
+        texto.className = "text-xs font-black text-slate-500 w-5";
       }
 
-      if (idContenido.startsWith('sec_anio_')) {
-        aniosAbiertosEstado[idContenido] = abrir;
-      } else if (idContenido.startsWith('sec_mes_')) {
-        mesesAbiertosEstado[idContenido] = abrir;
-        const claveMes = idContenido.replace('sec_mes_', '');
-        const btnsOrden = document.getElementById(`orden_btns_${claveMes}`);
-        if (btnsOrden) {
-          if (abrir) btnsOrden.classList.remove('hidden');
-          else btnsOrden.classList.add('hidden');
-        }
+      filtrarPartes();
+    }
+
+    // Ir inmediatamente al mes y año actual
+    function irAMesActual() {
+      const hoy = new Date();
+      mesNavegacionActual = hoy.getMonth();
+      anioNavegacionActual = hoy.getFullYear();
+      actualizarTextoPildoraMesAnio();
+      filtrarPartes();
+    }
+
+    function abrirModalSeleccionarFecha() {
+      const selMes = document.getElementById('modalSelMes');
+      const selAnio = document.getElementById('modalSelAnio');
+      if (!selMes || !selAnio) return;
+
+      selMes.innerHTML = MESES_NOMBRES.map((nombre, i) => 
+        `<option value="${i}" ${i === mesNavegacionActual ? 'selected' : ''}>${nombre}</option>`
+      ).join('');
+
+      // Extraer ÚNICAMENTE los años que tienen partes registrados (+ el año actual si no tuviera)
+      const aniosConPartes = partesRegistrados.map(p => {
+        if (!p.fechaActo) return null;
+        const d = new Date(p.fechaActo);
+        return !isNaN(d.getFullYear()) ? d.getFullYear() : null;
+      }).filter(Boolean);
+
+      // Si aún no hay partes cargados, usar al menos el año actual
+      if (aniosConPartes.length === 0) {
+        aniosConPartes.push(new Date().getFullYear());
+      }
+
+      // Asegurar que el año actual o el actualmente seleccionado no queden huérfanos
+      if (!aniosConPartes.includes(anioNavegacionActual)) {
+        aniosConPartes.push(anioNavegacionActual);
+      }
+
+      const aniosDisponibles = [...new Set(aniosConPartes)].sort((a, b) => b - a);
+
+      selAnio.innerHTML = aniosDisponibles.map(a => 
+        `<option value="${a}" ${a === anioNavegacionActual ? 'selected' : ''}>${a}</option>`
+      ).join('');
+
+      document.getElementById('modalSeleccionarFecha').classList.remove('hidden');
+      bloquearScrollTotal();
+    }
+
+    function cerrarModalSeleccionarFecha() {
+      document.getElementById('modalSeleccionarFecha').classList.add('hidden');
+      desbloquearScrollTotal();
+    }
+
+    function confirmarModalSeleccionarFecha() {
+      const selMes = document.getElementById('modalSelMes');
+      const selAnio = document.getElementById('modalSelAnio');
+      if (selMes && selAnio) {
+        mesNavegacionActual = parseInt(selMes.value, 10);
+        anioNavegacionActual = parseInt(selAnio.value, 10);
+        actualizarTextoPildoraMesAnio();
+        cerrarModalSeleccionarFecha();
+        filtrarPartes();
       }
     }
 
-    // Agrupación visual por Año y Mes (Descendente y Colapsable)
+    // Renderizado: Mes Activo o Búsqueda Global Multianual
     function renderizarPartesAgrupados(partes) {
       const contenedor = document.getElementById('contenedorPartes');
-      if (!partes || partes.length === 0) {
+      if (!contenedor) return;
+      actualizarTextoPildoraMesAnio();
+
+      const q = (document.getElementById('busquedaInput')?.value || '').trim();
+      const hayFiltroBusqueda = q.length > 0;
+      const criterioOrden = document.getElementById('ordenSelect')?.value || 'fecha_desc';
+
+      let partesAMostrar = [];
+
+      if (hayFiltroBusqueda) {
+        // En búsqueda global: muestra todos los partes coincidentes sin importar año o mes
+        partesAMostrar = [...partes];
+      } else {
+        // En modo normal: filtra estrictamente por el mes y año de la cabecera
+        partesAMostrar = partes.filter(p => {
+          const f = new Date(p.fechaActo);
+          if (isNaN(f.getTime())) return false;
+          return f.getFullYear() === anioNavegacionActual && f.getMonth() === mesNavegacionActual;
+        });
+      }
+
+      const totalPartesMesOriginal = partesAMostrar.length;
+
+      // Filtrar ensayos y estudio si el interruptor está desactivado (en NO)
+      if (!mostrarEnsayosYEstudio) {
+        partesAMostrar = partesAMostrar.filter(p => {
+          const tipoTexto = (p.tipo || '').toLowerCase();
+          const motivoTexto = (p.motivo || '').toLowerCase();
+          const nombreTexto = (p.nombreActo || '').toLowerCase();
+          const esEnsayoOEstudio = 
+            tipoTexto.includes('ensayo') || tipoTexto.includes('estudio') ||
+            motivoTexto.includes('ensayo') || motivoTexto.includes('estudio') ||
+            nombreTexto.includes('ensayo') || nombreTexto.includes('estudio');
+          return !esEnsayoOEstudio;
+        });
+      }
+
+      // Actualizar el texto del contador dinámico
+      const elContador = document.getElementById('contadorPartesMesInfo');
+      if (elContador) {
+        if (hayFiltroBusqueda) {
+          elContador.innerHTML = `<span class="text-huelva-700 font-bold">${partesAMostrar.length} partes encontrados</span> en la búsqueda global`;
+        } else if (totalPartesMesOriginal === 0) {
+          elContador.textContent = `0 partes en ${MESES_NOMBRES[mesNavegacionActual]}`;
+        } else if (!mostrarEnsayosYEstudio) {
+          const ocultos = totalPartesMesOriginal - partesAMostrar.length;
+          elContador.innerHTML = `Mostrando <strong class="text-slate-800 font-bold">${partesAMostrar.length}</strong> de <strong class="text-slate-800 font-bold">${totalPartesMesOriginal}</strong> partes (<span class="text-amber-700 font-semibold">${ocultos} ensayo${ocultos === 1 ? '' : 's'}/estudio oculto${ocultos === 1 ? '' : 's'}</span>)`;
+        } else {
+          elContador.innerHTML = `Total del mes: <strong class="text-slate-800 font-bold">${totalPartesMesOriginal}</strong> ${totalPartesMesOriginal === 1 ? 'parte' : 'partes'}`;
+        }
+      }
+
+      // Ordenación
+      partesAMostrar.sort((a, b) => criterioOrden === 'fecha_asc'
+        ? new Date(a.fechaActo) - new Date(b.fechaActo)
+        : new Date(b.fechaActo) - new Date(a.fechaActo)
+      );
+
+      // Cómputo de Dedicación del mes activo (solo si no es búsqueda global)
+      let htmlDedicacion = '';
+      if (!hayFiltroBusqueda) {
+        const totalHorasDed = calcularHorasDedicacionMes(partesAMostrar);
+        const horasConsumidas = Math.min(totalHorasDed, 20);
+        const excesoHoras = Math.max(0, totalHorasDed - 20);
+        const pctBarra = Math.min(100, (horasConsumidas / 20) * 100);
+
+        let colorBarra = 'bg-emerald-500';
+        let colorTextoConsumido = 'text-emerald-700';
+        let colorBordeTarjeta = 'border-emerald-200';
+        let colorBgTarjeta = 'bg-emerald-50/40';
+
+        if (horasConsumidas >= 16) {
+          colorBarra = 'bg-red-600';
+          colorTextoConsumido = 'text-red-700';
+          colorBordeTarjeta = 'border-red-200';
+          colorBgTarjeta = 'bg-red-50/40';
+        } else if (horasConsumidas >= 10) {
+          colorBarra = 'bg-amber-500';
+          colorTextoConsumido = 'text-amber-700';
+          colorBordeTarjeta = 'border-amber-200';
+          colorBgTarjeta = 'bg-amber-50/40';
+        }
+
+        if (totalHorasDed > 0) {
+          htmlDedicacion = `
+            <div class="mb-5 grid grid-cols-1 ${excesoHoras > 0 ? 'sm:grid-cols-2' : ''} gap-3">
+              <div class="p-3.5 rounded-2xl border ${colorBordeTarjeta} ${colorBgTarjeta} bg-white shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Dedicación</span>
+                  <span class="text-xs font-black ${colorTextoConsumido}">
+                    ${formatearHorasDecimal(horasConsumidas)} / 20h (${Math.round(pctBarra)}%)
+                  </span>
+                </div>
+                <div class="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden my-1">
+                  <div class="${colorBarra} h-2.5 rounded-full transition-all duration-300" style="width: ${pctBarra}%"></div>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">
+                  ${horasConsumidas >= 20 
+                    ? 'Bolsa de 20h de dedicación completada al 100%' 
+                    : `${formatearHorasDecimal(20 - horasConsumidas)} restantes de saldo máximo`}
+                </p>
+              </div>
+
+              ${excesoHoras > 0 ? `
+                <div class="p-3.5 rounded-2xl border border-red-300 bg-red-50/60 shadow-xs flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-red-800 uppercase tracking-wider">Exceso Dedicación</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-black bg-red-100 text-red-700 border border-red-300 animate-pulse">
+                      +${formatearHorasDecimal(excesoHoras)}
+                    </span>
+                  </div>
+                  <p class="text-[11px] font-semibold text-red-700 mt-2">
+                    Atención: Se ha superado el límite mensual en ${formatearHorasDecimal(excesoHoras)}
+                  </p>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+
+      if (partesAMostrar.length === 0) {
         contenedor.innerHTML = `
-          <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
-            <p class="text-slate-500 font-medium text-sm">No se encontraron partes de trabajo registrados.</p>
+          ${htmlDedicacion}
+          <div class="text-center py-16 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <p class="text-slate-600 font-bold text-base">No hay partes de trabajo registrados</p>
+            <p class="text-xs text-slate-400 mt-1">${hayFiltroBusqueda ? `Sin resultados para "${q}"` : `No hay servicios computados en ${MESES_NOMBRES[mesNavegacionActual]} de ${anioNavegacionActual}`}</p>
           </div>`;
         return;
       }
 
-      const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-      
-      // Determinar Año y Mes actual (según el reloj o fecha activa)
-      const hoy = new Date();
-      const anioActual = hoy.getFullYear().toString();
-      const mesActualIndex = hoy.getMonth();
-      const mesActualNombre = mesesNombres[mesActualIndex];
-      const hayFiltroBusqueda = (document.getElementById('busquedaInput')?.value.trim().length > 0);
-
-      // Estructura: { "2026": { 11: [partes Diciembre], 10: [partes Noviembre]... } }
-      const agrupados = {};
-
-      partes.forEach(parte => {
-        let f = new Date(parte.fechaActo);
-        let anio = !isNaN(f.getFullYear()) ? f.getFullYear().toString() : "Sin Año";
-        let mesIdx = !isNaN(f.getMonth()) ? f.getMonth() : -1;
-
-        if (!agrupados[anio]) agrupados[anio] = {};
-        if (!agrupados[anio][mesIdx]) agrupados[anio][mesIdx] = [];
-        agrupados[anio][mesIdx].push(parte);
-      });
-
-      let html = '';
-
-      const criterioOrden = document.getElementById('ordenSelect')?.value || 'fecha_desc';
-      const esAnioAsc = (criterioOrden === 'fecha_asc' || criterioOrden === 'anio_asc');
-      const esMesAsc = (criterioOrden === 'fecha_asc' || criterioOrden === 'mes_asc' || criterioOrden === 'anio_asc');
-      const esDiaAsc = (criterioOrden === 'fecha_asc' || criterioOrden === 'mes_asc' || criterioOrden === 'anio_asc');
-
-      // Ordenar Años según criterio
-      const aniosOrdenados = Object.keys(agrupados).sort((a, b) => 
-        esAnioAsc 
-          ? a.localeCompare(b, undefined, { numeric: true }) 
-          : b.localeCompare(a, undefined, { numeric: true })
-      );
-
-      aniosOrdenados.forEach((anio, idxAnio) => {
-        const idAnioContenido = `sec_anio_${anio}`;
-        const idAnioFlecha = `arrow_anio_${anio}`;
-        // Respetar si el usuario lo abrió/cerró manualmente; si no, abrir año actual o búsqueda
-        const esAnioAbierto = aniosAbiertosEstado.hasOwnProperty(idAnioContenido)
-          ? aniosAbiertosEstado[idAnioContenido]
-          : ((anio === anioActual) || hayFiltroBusqueda || (idxAnio === 0 && !agrupados[anioActual]));
-
-        // Contar el total de partes de ese año
-        let totalPartesAnio = 0;
-        Object.keys(agrupados[anio]).forEach(m => totalPartesAnio += agrupados[anio][m].length);
-
+      let html = htmlDedicacion;
+      if (hayFiltroBusqueda) {
         html += `
-          <div class="space-y-4">
-            <!-- CABECERA DEL AÑO (Plegable) -->
-            <button type="button" onclick="toggleAcordeon('${idAnioContenido}', '${idAnioFlecha}')" class="w-full flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 hover:border-huelva-600 shadow-sm transition text-left group">
-              <div class="flex items-center space-x-3">
-                <span class="text-xl font-black text-slate-900 group-hover:text-huelva-700 transition">${anio}</span>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${totalPartesAnio} partes</span>
-              </div>
-              <div class="flex items-center space-x-2 text-slate-400 group-hover:text-huelva-700">
-                <span class="text-xs font-medium hidden sm:inline">${esAnioAbierto ? 'Plegar año' : 'Desplegar año'}</span>
-                <svg id="${idAnioFlecha}" class="w-5 h-5 transform transition-transform duration-200 ${esAnioAbierto ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </div>
-            </button>
-
-            <!-- CONTENEDOR DE MESES DEL AÑO -->
-            <div id="${idAnioContenido}" class="space-y-4 ${esAnioAbierto ? '' : 'hidden'} pl-1 sm:pl-3">
+          <div class="mb-4 flex items-center justify-between bg-huelva-50/80 border border-huelva-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-huelva-900">
+            <span>Resultados de la búsqueda global: <strong>${partesAMostrar.length} partes encontrados</strong></span>
+            <button type="button" onclick="limpiarBuscador()" class="text-huelva-700 hover:text-huelva-900 underline font-bold">Volver al mes actual</button>
+          </div>
         `;
+      }
 
-        // Ordenar Meses según criterio
-        const mesesIndicesOrdenados = Object.keys(agrupados[anio]).map(Number).sort((a, b) => esMesAsc ? a - b : b - a);
+      html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">`;
 
-        mesesIndicesOrdenados.forEach(mesIdx => {
-          const nombreMes = mesIdx >= 0 ? mesesNombres[mesIdx] : "Sin Mes";
-          const partesMes = agrupados[anio][mesIdx];
-          const claveMes = `${anio}_${mesIdx}`;
-          const ordenActualMes = ordenPorMes[claveMes] || (esDiaAsc ? 'asc' : 'desc');
+      const hoyTarjeta = new Date();
+      hoyTarjeta.setHours(0, 0, 0, 0);
 
-          // Ordenar los partes de este mes según su propio selector o el global
-          partesMes.sort((a, b) => ordenActualMes === 'asc'
-            ? new Date(a.fechaActo) - new Date(b.fechaActo) 
-            : new Date(b.fechaActo) - new Date(a.fechaActo)
-          );
+      partesAMostrar.forEach(p => {
+        const dActoTarjeta = p.fechaActo ? new Date(p.fechaActo) : null;
+        if (dActoTarjeta && !isNaN(dActoTarjeta.getTime())) dActoTarjeta.setHours(0, 0, 0, 0);
+        const esParteFuturo = dActoTarjeta && !isNaN(dActoTarjeta.getTime()) && dActoTarjeta > hoyTarjeta;
 
-          const idMesContenido = `sec_mes_${anio}_${mesIdx}`;
-          const idMesFlecha = `arrow_mes_${anio}_${mesIdx}`;
-          // Respetar si el usuario lo abrió/cerró manualmente; si no, abrir mes actual o búsqueda
-          const esMesAbierto = mesesAbiertosEstado.hasOwnProperty(idMesContenido)
-            ? mesesAbiertosEstado[idMesContenido]
-            : ((anio === anioActual && mesIdx === mesActualIndex) || hayFiltroBusqueda);
+        const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
+        const numAsistentes = listaAsistentes.length;
 
-          html += `
-            <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3 shadow-xs">
-              <!-- CABECERA DEL MES (Plegable + Ordenación individual) -->
-              <div onclick="toggleAcordeon('${idMesContenido}', '${idMesFlecha}')" class="w-full flex items-center justify-between text-left py-1 hover:text-huelva-700 transition group cursor-pointer select-none">
-                <div class="flex items-center space-x-2.5">
-                  <h3 class="text-xs font-extrabold text-huelva-900 uppercase tracking-wider group-hover:text-huelva-700">${nombreMes}</h3>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${partesMes.length}</span>
-                  
-                  <div id="orden_btns_${claveMes}" class="inline-flex items-center space-x-1 ml-2 ${esMesAbierto ? '' : 'hidden'}">
-                    <button type="button" onclick="cambiarOrdenMes('${claveMes}', 'desc', event)" title="Más reciente primero" class="p-1 rounded-lg border transition ${ordenActualMes === 'desc' ? 'bg-huelva-100 text-huelva-800 border-huelva-300' : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'}">
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <button type="button" onclick="cambiarOrdenMes('${claveMes}', 'asc', event)" title="Más antiguo primero" class="p-1 rounded-lg border transition ${ordenActualMes === 'asc' ? 'bg-huelva-100 text-huelva-800 border-huelva-300' : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'}">
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg>
-                    </button>
-                  </div>
-                </div>
-                <div class="flex items-center space-x-1 text-slate-400 group-hover:text-huelva-700">
-                  <svg id="${idMesFlecha}" class="w-4 h-4 transform transition-transform duration-200 ${esMesAbierto ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- REJILLA DE TARJETAS DEL MES -->
-              <div id="${idMesContenido}" class="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${esMesAbierto ? '' : 'hidden'}">
-          `;
-
-          const hoyTarjeta = new Date();
-          hoyTarjeta.setHours(0, 0, 0, 0);
-
-          partesMes.forEach(p => {
-            const dActoTarjeta = p.fechaActo ? new Date(p.fechaActo) : null;
-            if (dActoTarjeta && !isNaN(dActoTarjeta.getTime())) dActoTarjeta.setHours(0, 0, 0, 0);
-            const esParteFuturo = dActoTarjeta && !isNaN(dActoTarjeta.getTime()) && dActoTarjeta > hoyTarjeta;
-
-            const listaAsistentes = (p.componentes || "").split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
-            const numAsistentes = listaAsistentes.length;
-
-            // Contar solo componentes que ya estaban incorporados en la fecha del acto
-            let plantillaVigente = PLANTILLA_COMPONENTES.filter(nombre => {
-              if (!dActoTarjeta || isNaN(dActoTarjeta.getTime())) return true;
-              const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
-              if (info && info.fechaIncorporacion) {
-                const dInc = new Date(info.fechaIncorporacion);
-                if (!isNaN(dInc.getTime())) {
-                  dInc.setHours(0, 0, 0, 0);
-                  return dInc <= dActoTarjeta;
-                }
-              }
-              return true;
-            });
-
-            const numAusencias = plantillaVigente.filter(nombre => !listaAsistentes.includes(nombre.toUpperCase())).length;
-
-            const esSuspendido = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
-            const colorBordeTarjeta = esSuspendido ? 'border-orange-500' : (esParteFuturo ? 'border-red-500' : 'border-emerald-500');
-
-            const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
-            const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
-            html += `
-              <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-xl border-2 ${colorBordeTarjeta} p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
-                <div>
-                  <div class="flex items-start justify-between gap-2">
-                    <h4 class="font-extrabold text-slate-900 text-lg group-hover:text-huelva-700 transition leading-snug flex items-center gap-1.5">
-                      ${esSuspendido ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-600 font-black text-sm shrink-0">✕</span>' : ''}
-                      <span>${p.nombreActo || 'Acto sin título'}</span>
-                    </h4>
-                    ${esSuspendido ? '<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300 shrink-0">Suspendido</span>' : ''}
-                  </div>
-                  <div class="flex items-center justify-between gap-2 mt-2">
-                    <p class="text-sm font-medium text-slate-600 line-clamp-1">${esSuspendido && p.motivoSuspension ? p.motivoSuspension : (p.motivo || 'Sin motivo especificado')}</p>
-                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-huelva-50 text-huelva-800 border border-huelva-200 shrink-0">
-                      ${p.tipo || 'Dedicación'}
-                    </span>
-                  </div>
-                </div>
-
-                <div class="mt-3.5 pt-3.5 border-t border-slate-200 flex flex-col space-y-2 text-sm text-slate-700">
-                  <span class="inline-flex items-center gap-1.5 font-bold text-slate-700 capitalize">
-                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span>${fechaCompletaTarjeta}</span>
-                  </span>
-                  <span class="inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Horario: <strong class="text-slate-900 font-bold">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
-                  </span>
-                  <div class="flex items-center justify-between pt-1">
-                    ${esParteFuturo ? `
-                      <span class="text-xs font-semibold text-slate-400 italic">Acto pendiente de celebración</span>
-                    ` : `
-                      <div class="flex flex-col">
-                        <span class="inline-flex items-center gap-1.5 text-huelva-700 font-extrabold">
-                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                          <span>${numAsistentes} Asistentes</span>
-                          <svg class="w-4 h-4 ml-0.5 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </span>
-                        <span class="text-xs font-bold text-red-600 pl-5.5 mt-0.5">${numAusencias} ${numAusencias === 1 ? 'Ausencia' : 'Ausencias'}</span>
-                      </div>
-                    `}
-                    ${esParteFuturo ? '' : `
-                    <button type="button" onclick="event.stopPropagation(); abrirVisorPDF(${p._idxOriginal})" title="Ver Parte en PDF" class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition shrink-0">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-6 4h4"></path></svg>
-                    </button>`}
-                  </div>
-                </div>
-              </div>
-            `;
-          });
-
-          html += `
-              </div>
-            </div>
-          `;
+        let plantillaVigente = PLANTILLA_COMPONENTES.filter(nombre => {
+          if (!dActoTarjeta || isNaN(dActoTarjeta.getTime())) return true;
+          const info = componentesBD.find(c => c.nombre.toUpperCase() === nombre.toUpperCase());
+          if (info && info.fechaIncorporacion) {
+            const dInc = new Date(info.fechaIncorporacion);
+            if (!isNaN(dInc.getTime())) {
+              dInc.setHours(0, 0, 0, 0);
+              return dInc <= dActoTarjeta;
+            }
+          }
+          return true;
         });
 
+        const numAusencias = plantillaVigente.filter(nombre => !listaAsistentes.includes(nombre.toUpperCase())).length;
+        const esSuspendido = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
+        const colorBordeTarjeta = esSuspendido ? 'border-orange-500' : (esParteFuturo ? 'border-red-500' : 'border-emerald-500');
+
+        const { diaSemana, fechaFormatted } = obtenerFechaYDia(p.fechaActo);
+        const fechaCompletaTarjeta = p.fechaActo ? `${diaSemana}, ${fechaFormatted}` : 'Sin fecha';
+
         html += `
+          <div onclick="verDetalleParte(${p._idxOriginal})" class="bg-white rounded-2xl border-2 ${colorBordeTarjeta} p-5 shadow-xs hover:shadow-md hover:border-huelva-600 transition cursor-pointer group flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-extrabold text-slate-900 text-lg group-hover:text-huelva-700 transition leading-snug flex items-center gap-1.5">
+                  ${esSuspendido ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-600 font-black text-sm shrink-0">✕</span>' : ''}
+                  <span>${p.nombreActo || 'Acto sin título'}</span>
+                </h4>
+                ${esSuspendido ? '<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300 shrink-0">Suspendido</span>' : ''}
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <p class="text-sm font-medium text-slate-600 line-clamp-1">${esSuspendido && p.motivoSuspension ? p.motivoSuspension : (p.motivo || 'Sin motivo especificado')}</p>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-huelva-50 text-huelva-800 border border-huelva-200 shrink-0">
+                  ${p.tipo || 'Dedicación'}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-3.5 pt-3.5 border-t border-slate-200 flex flex-col space-y-2 text-sm text-slate-700">
+              <span class="inline-flex items-center gap-1.5 font-bold text-slate-700 capitalize">
+                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>${fechaCompletaTarjeta}</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Horario: <strong class="text-slate-900 font-bold">${limpiarHora(p.horaInicio)} - ${limpiarHora(p.horaFin)}h</strong></span>
+              </span>
+              <div class="flex items-center justify-between pt-1">
+                ${esParteFuturo ? `
+                  <span class="text-xs font-semibold text-slate-400 italic">Acto pendiente de celebración</span>
+                ` : `
+                  <div class="flex flex-col">
+                    <span class="inline-flex items-center gap-1.5 text-huelva-700 font-extrabold">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                      <span>${numAsistentes} Asistentes</span>
+                      <svg class="w-4 h-4 ml-0.5 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </span>
+                    <span class="text-xs font-bold text-red-600 pl-5.5 mt-0.5">${numAusencias} ${numAusencias === 1 ? 'Ausencia' : 'Ausencias'}</span>
+                  </div>
+                `}
+                ${esParteFuturo ? '' : `
+                <button type="button" onclick="event.stopPropagation(); abrirVisorPDF(${p._idxOriginal})" title="Ver Parte en PDF" class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-6 4h4"></path></svg>
+                </button>`}
+              </div>
             </div>
           </div>
         `;
       });
 
+      html += `</div>`;
       contenedor.innerHTML = html;
     }
 
@@ -1719,12 +1909,16 @@
     }
 
     function filtrarPartes() {
-      const q = document.getElementById('busquedaInput').value.toLowerCase();
-      const filtrados = partesRegistrados.filter(p =>
-        (p.nombreActo || '').toLowerCase().includes(q) ||
-        (p.tipo || '').toLowerCase().includes(q) ||
-        (p.motivo || '').toLowerCase().includes(q)
-      );
+      const q = (document.getElementById('busquedaInput')?.value || '').toLowerCase().trim();
+      let filtrados = partesRegistrados;
+      if (q) {
+        filtrados = partesRegistrados.filter(p =>
+          (p.nombreActo || '').toLowerCase().includes(q) ||
+          (p.tipo || '').toLowerCase().includes(q) ||
+          (p.motivo || '').toLowerCase().includes(q) ||
+          (p.observaciones || '').toLowerCase().includes(q)
+        );
+      }
       renderizarPartesAgrupados(filtrados);
     }
 
@@ -3069,5 +3263,34 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL: SELECCIONAR MES Y AÑO (Estilo Mis Gastos) -->
+  <div id="modalSeleccionarFecha" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[90] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-150">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">Seleccionar Mes y Año</h3>
+        <button type="button" onclick="cerrarModalSeleccionarFecha()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mes</label>
+          <select id="modalSelMes" class="w-full text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 p-2.5 focus:border-huelva-600 focus:bg-white focus:outline-none cursor-pointer"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Año</label>
+          <select id="modalSelAnio" class="w-full text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 p-2.5 focus:border-huelva-600 focus:bg-white focus:outline-none cursor-pointer"></select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2">
+        <button type="button" onclick="cerrarModalSeleccionarFecha()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="button" onclick="confirmarModalSeleccionarFecha()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow transition">Ir</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
