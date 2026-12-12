@@ -2345,7 +2345,7 @@
       doc.setTextColor(0, 0, 0);
       doc.text('PARTE DE ASISTENCIA', 33, 17);
       doc.setFontSize(11);
-      doc.text('Banda Municipal Huelva', 33, 24);
+      doc.text('Banda Sinfónica Municipal de Huelva', 33, 24);
 
       // Logo municipal
       try {
@@ -2487,7 +2487,7 @@
       doc.setFontSize(8.5);
       doc.text('(SubDirector Banda Municipal de Música)', 14, posYFinal + 4.5);
 
-      const nombreArchivo = `Parte_${(p.nombreActo || 'Parte').replace(/\s+/g, '_')}_${fechaFormatted.replace(/\//g, '-')}.pdf`;
+      const nombreArchivo = `Parte ${(p.nombreActo || 'Parte').replace(/\s+/g, ' ')} - ${fechaFormatted.replace(/\//g, '-')}.pdf`;
       return { doc, nombreArchivo };
     }
 
@@ -2680,7 +2680,7 @@
               <img src="./img/favicon-512x512.png" style="height: 46px; width: 46px; object-fit: contain; border-radius: 6px;">
               <div class="header-title">
                 <h1>PARTE DE ASISTENCIA</h1>
-                <h2>Banda Municipal Huelva</h2>
+                <h2>Banda Sinfónica Municipal de Huelva</h2>
               </div>
             </div>
             <img src="./img/logo-huelva.png" style="height: 50px; max-width: 160px; object-fit: contain;">
