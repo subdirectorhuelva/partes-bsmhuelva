@@ -844,27 +844,93 @@
     }
 
     function actualizarTodosLosSelectsAusencia(valorSeleccionado = '') {
-      const opts = [...new Set(MOTIVOS_AUSENCIA)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-      let optionsHTML = `<option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>`;
-      optionsHTML += opts.map(m => `<option value="${m}" ${m === 'Ausencia' ? 'selected' : ''}>${m}</option>`).join('');
-
       PLANTILLA_COMPONENTES.forEach((_, i) => {
-        const s = document.getElementById(`motivoAusencia_${i}`);
-        if (s) {
-          const valActual = (s === elementoSelectAusenciaPrevio && valorSeleccionado) ? valorSeleccionado : s.value;
-          s.innerHTML = optionsHTML;
-          if (valActual && opts.includes(valActual)) s.value = valActual;
-          else if (valorSeleccionado && opts.includes(valorSeleccionado) && s === elementoSelectAusenciaPrevio) s.value = valorSeleccionado;
-          else s.value = opts[0] || 'Ausencia';
+        const input = document.getElementById(`motivoAusencia_${i}`);
+        if (input) {
+          const valActual = (input === elementoSelectAusenciaPrevio && valorSeleccionado) ? valorSeleccionado : input.value;
+          const valFinal = valActual || valorSeleccionado || 'Ausencia';
+          input.value = valFinal;
+          const lbl = document.getElementById(`btnLabelMotivo_${i}`);
+          if (lbl) lbl.textContent = valFinal;
+          renderizarListaOpcionesAusencia(i);
         }
       });
     }
 
-    function verificarAgregarAusencia(select) {
-      if (select.value === '__NUEVO__') {
-        abrirModalCrearOpcion('ausencia', select);
+    function renderizarListaOpcionesAusencia(idx, filtro = '') {
+      const ul = document.getElementById(`dropdownMotivoList_${idx}`);
+      if (!ul) return;
+      const opts = [...new Set(MOTIVOS_AUSENCIA)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      const filtradas = opts.filter(m => m.toLowerCase().includes(filtro.toLowerCase()));
+
+      let html = `
+        <li onclick="abrirModalCrearOpcion('ausencia', document.getElementById('motivoAusencia_${idx}')); cerrarDropdownAusencia(${idx});" 
+            class="p-2 text-xs font-bold text-huelva-700 bg-huelva-50 hover:bg-huelva-100 cursor-pointer flex items-center gap-1 border-b border-slate-100">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          + Añadir nueva...
+        </li>
+      `;
+
+      if (filtradas.length === 0) {
+        html += `<li class="p-2.5 text-xs text-slate-400 italic text-center">No hay coincidencias</li>`;
+      } else {
+        filtradas.forEach(m => {
+          html += `
+            <li onclick="seleccionarMotivoAusencia(${idx}, '${m.replace(/'/g, "\\'")}')" 
+                class="p-2 text-xs text-slate-700 font-semibold hover:bg-red-50 hover:text-red-700 cursor-pointer transition truncate">
+              ${m}
+            </li>
+          `;
+        });
+      }
+      ul.innerHTML = html;
+    }
+
+    function alternarDropdownAusencia(idx, event) {
+      if (event) event.stopPropagation();
+      const drop = document.getElementById(`dropdownMotivoBox_${idx}`);
+      if (!drop) return;
+      const estaAbierto = !drop.classList.contains('hidden');
+
+      // Cerrar otros dropdowns abiertos
+      document.querySelectorAll('[id^="dropdownMotivoBox_"]').forEach(el => el.classList.add('hidden'));
+
+      if (!estaAbierto) {
+        renderizarListaOpcionesAusencia(idx, '');
+        drop.classList.remove('hidden');
+        const inputBuscador = document.getElementById(`searchMotivo_${idx}`);
+        if (inputBuscador) {
+          inputBuscador.value = '';
+          setTimeout(() => inputBuscador.focus(), 50);
+        }
       }
     }
+
+    function filtrarOpcionesAusencia(idx) {
+      const input = document.getElementById(`searchMotivo_${idx}`);
+      const val = input ? input.value : '';
+      renderizarListaOpcionesAusencia(idx, val);
+    }
+
+    function seleccionarMotivoAusencia(idx, motivo) {
+      const input = document.getElementById(`motivoAusencia_${idx}`);
+      const label = document.getElementById(`btnLabelMotivo_${idx}`);
+      if (input) input.value = motivo;
+      if (label) label.textContent = motivo;
+      cerrarDropdownAusencia(idx);
+    }
+
+    function cerrarDropdownAusencia(idx) {
+      const drop = document.getElementById(`dropdownMotivoBox_${idx}`);
+      if (drop) drop.classList.add('hidden');
+    }
+
+    // Cerrar dropdown de ausencias al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[id^="boxMotivo_"]')) {
+        document.querySelectorAll('[id^="dropdownMotivoBox_"]').forEach(el => el.classList.add('hidden'));
+      }
+    });
 
     function agregarNuevoTipo() {
       abrirModalCrearOpcion('tipo');
@@ -915,11 +981,22 @@
             <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
             ${estaDeBaja ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded ml-auto">Baja</span>' : ''}
           </label>
-          <div id="boxMotivo_${i}" class="${estaDeBaja ? '' : 'hidden'} mt-1 pl-7">
-            <select id="motivoAusencia_${i}" onchange="verificarAgregarAusencia(this)" class="w-full text-xs rounded-lg border-slate-300 bg-red-50 text-red-700 p-1.5 font-semibold border focus:outline-none">
-              <option value="__NUEVO__" class="font-bold text-huelva-700 bg-huelva-50">+ Añadir nueva...</option>
-              ${[...new Set(MOTIVOS_AUSENCIA)].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(m => `<option value="${m}" ${m === motivoDefecto ? 'selected' : ''}>${m}</option>`).join('')}
-            </select>
+          <div id="boxMotivo_${i}" class="${estaDeBaja ? '' : 'hidden'} mt-1 pl-7 relative">
+            <input type="hidden" id="motivoAusencia_${i}" value="${motivoDefecto}">
+            <button type="button" onclick="alternarDropdownAusencia(${i}, event)" 
+                    class="w-full text-xs rounded-lg border border-red-300 bg-red-50 text-red-700 p-1.5 font-bold flex items-center justify-between hover:bg-red-100 transition shadow-2xs">
+              <span id="btnLabelMotivo_${i}" class="truncate">${motivoDefecto}</span>
+              <svg class="w-3.5 h-3.5 text-red-600 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div id="dropdownMotivoBox_${i}" class="hidden absolute left-7 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden text-left">
+              <div class="p-1.5 border-b border-slate-100 bg-slate-50">
+                <input type="text" id="searchMotivo_${i}" oninput="filtrarOpcionesAusencia(${i})" placeholder="Buscar motivo..." 
+                       class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2 py-1 focus:outline-none focus:ring-1 focus:ring-huelva-600">
+              </div>
+              <ul id="dropdownMotivoList_${i}" class="max-h-40 overflow-y-auto divide-y divide-slate-100"></ul>
+            </div>
           </div>
         </div>
       `;
@@ -1154,9 +1231,10 @@
             cb.checked = false;
             toggleMotivoAusencia(idx, false);
             const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
-            if (selectMotivo) {
-              selectMotivo.value = estadoEval.motivo || (info && info.motivoBaja) || 'Baja médica';
-            }
+            const motVal = estadoEval.motivo || (info && info.motivoBaja) || 'Baja médica';
+            if (selectMotivo) selectMotivo.value = motVal;
+            const lbl = document.getElementById(`btnLabelMotivo_${idx}`);
+            if (lbl) lbl.textContent = motVal;
           }
         }
       });
@@ -1235,7 +1313,10 @@
           toggleMotivoAusencia(idx, !estaDeBaja);
           if (estaDeBaja) {
             const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
-            if (selectMotivo) selectMotivo.value = estadoEval.motivo || 'Baja médica';
+            const motVal = estadoEval.motivo || 'Baja médica';
+            if (selectMotivo) selectMotivo.value = motVal;
+            const lbl = document.getElementById(`btnLabelMotivo_${idx}`);
+            if (lbl) lbl.textContent = motVal;
           }
         }
       });
@@ -1332,7 +1413,10 @@
           toggleMotivoAusencia(idx, asiste);
           if (!asiste) {
             const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
-            if (selectMotivo) selectMotivo.value = ausenciasMap[nombre.toUpperCase()] || 'Ausencia';
+            const motVal = ausenciasMap[nombre.toUpperCase()] || 'Ausencia';
+            if (selectMotivo) selectMotivo.value = motVal;
+            const lbl = document.getElementById(`btnLabelMotivo_${idx}`);
+            if (lbl) lbl.textContent = motVal;
           }
         }
       });
@@ -1377,6 +1461,9 @@
 
     // Carga de datos remota (con soporte silencioso sin parpadeos)
     async function cargarPartes(silencioso = false) {
+      // Garantizar que no quede bloqueado el scroll en iPhone tras recargar
+      desbloquearScrollTotal();
+
       const contenedor = document.getElementById('contenedorPartes');
       if (!silencioso) {
         contenedor.innerHTML = `
