@@ -974,13 +974,48 @@
 
         return `
         <div class="p-3 rounded-xl border ${estaDeBaja ? 'border-red-200 bg-red-50/40' : 'border-slate-200 bg-white'} shadow-sm flex flex-col gap-2">
-          <label class="flex items-center space-x-2.5 cursor-pointer select-none">
-            <input type="checkbox" name="componente" value="${nombre}" ${estaDeBaja ? '' : 'checked'} 
-                   onchange="toggleMotivoAusencia(${i}, this.checked)" 
-                   class="componente-check rounded text-huelva-700 focus:ring-huelva-600 h-5 w-5 shrink-0">
-            <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
-            ${estaDeBaja ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded ml-auto">Baja</span>' : ''}
-          </label>
+          <div class="flex items-center justify-between gap-1">
+            <label class="flex items-center space-x-2.5 cursor-pointer select-none min-w-0">
+              <input type="checkbox" name="componente" value="${nombre}" ${estaDeBaja ? '' : 'checked'} 
+                     onchange="toggleMotivoAusencia(${i}, this.checked)" 
+                     class="componente-check rounded text-huelva-700 focus:ring-huelva-600 h-5 w-5 shrink-0">
+              <span class="text-sm font-semibold text-slate-900 truncate">${nombre}</span>
+              ${estaDeBaja ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded shrink-0 ml-1">Baja</span>' : ''}
+            </label>
+            <button type="button" id="btnToggleIncidencia_${i}" onclick="toggleIncidenciaHoraria(${i})" 
+                    title="Añadir incidencia / franja horaria (Cursos, médico, etc.)"
+                    class="${estaDeBaja ? 'hidden' : ''} p-1 rounded-lg border border-slate-300 text-slate-500 hover:text-amber-700 hover:bg-amber-50 text-[11px] font-bold flex items-center gap-0.5 shrink-0 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>+Horas</span>
+            </button>
+          </div>
+
+          <!-- Cuadro de Incidencia Horaria para Componente que Sí Asiste -->
+          <div id="boxIncidenciaHoraria_${i}" class="hidden mt-1 pl-7 pt-1 border-t border-amber-200/60 bg-amber-50/70 p-2 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase text-amber-900">Incidencia horaria (Asiste)</span>
+              <button type="button" onclick="toggleIncidenciaHoraria(${i})" class="text-slate-400 hover:text-slate-600 text-xs font-black">✕</button>
+            </div>
+            <select id="incTipo_${i}" class="w-full text-xs rounded-lg border-amber-300 bg-white text-slate-800 p-1 font-semibold mb-1.5 focus:outline-none">
+              <option value="Horas Cursos Formación">Horas Cursos Formación</option>
+              <option value="Cita médica">Cita médica</option>
+              <option value="Horas Sindicales">Horas Sindicales</option>
+              <option value="Permiso">Permiso</option>
+              <option value="Compensación">Compensación</option>
+              <option value="Conciliación familiar">Conciliación familiar</option>
+              <option value="Día de médico">Día de médico</option>
+            </select>
+            <div class="grid grid-cols-2 gap-1.5 items-center">
+              <div>
+                <label class="block text-[9px] font-bold text-slate-600">De:</label>
+                <input type="time" id="incHInicio_${i}" class="w-full text-xs p-1 rounded border border-amber-300 bg-white">
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold text-slate-600">A:</label>
+                <input type="time" id="incHFin_${i}" class="w-full text-xs p-1 rounded border border-amber-300 bg-white">
+              </div>
+            </div>
+          </div>
           <div id="boxMotivo_${i}" class="${estaDeBaja ? '' : 'hidden'} mt-1 pl-7 relative">
             <input type="hidden" id="motivoAusencia_${i}" value="${motivoDefecto}">
             <button type="button" onclick="alternarDropdownAusencia(${i}, event)" 
@@ -1004,10 +1039,36 @@
     }
 
     function toggleMotivoAusencia(index, asiste) {
-      const box = document.getElementById(`boxMotivo_${index}`);
-      if (box) {
-        if (asiste) box.classList.add('hidden');
-        else box.classList.remove('hidden');
+      const boxAusencia = document.getElementById(`boxMotivo_${index}`);
+      const btnIncidencia = document.getElementById(`btnToggleIncidencia_${index}`);
+      const boxIncidencia = document.getElementById(`boxIncidenciaHoraria_${index}`);
+
+      if (asiste) {
+        if (boxAusencia) boxAusencia.classList.add('hidden');
+        if (btnIncidencia) btnIncidencia.classList.remove('hidden');
+      } else {
+        if (boxAusencia) boxAusencia.classList.remove('hidden');
+        if (btnIncidencia) btnIncidencia.classList.add('hidden');
+        if (boxIncidencia) boxIncidencia.classList.add('hidden');
+      }
+    }
+
+    function toggleIncidenciaHoraria(index) {
+      const box = document.getElementById(`boxIncidenciaHoraria_${index}`);
+      const btn = document.getElementById(`btnToggleIncidencia_${index}`);
+      if (!box) return;
+      const estaOculto = box.classList.contains('hidden');
+      if (estaOculto) {
+        box.classList.remove('hidden');
+        btn?.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-400');
+      } else {
+        box.classList.add('hidden');
+        btn?.classList.remove('bg-amber-100', 'text-amber-800', 'border-amber-400');
+        // Limpiar inputs al cerrar
+        const hIni = document.getElementById(`incHInicio_${index}`);
+        const hFin = document.getElementById(`incHFin_${index}`);
+        if (hIni) hIni.value = '';
+        if (hFin) hFin.value = '';
       }
     }
 
@@ -1411,7 +1472,29 @@
         if (cb) {
           cb.checked = asiste;
           toggleMotivoAusencia(idx, asiste);
-          if (!asiste) {
+
+          const detalleGuardado = ausenciasMap[nombre.toUpperCase()] || '';
+
+          if (asiste) {
+            // Verificar si tenía una incidencia horaria registrada (ej: "Horas Cursos Formación (12:00 a 13:30)")
+            const matchHoras = detalleGuardado.match(/^(.+?)\s*\((.+?)\s*a\s*(.+?)\)$/);
+            const boxInc = document.getElementById(`boxIncidenciaHoraria_${idx}`);
+            const btnInc = document.getElementById(`btnToggleIncidencia_${idx}`);
+
+            if (matchHoras) {
+              if (boxInc) boxInc.classList.remove('hidden');
+              btnInc?.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-400');
+              const tipoSel = document.getElementById(`incTipo_${idx}`);
+              if (tipoSel) tipoSel.value = matchHoras[1].trim();
+              const hIni = document.getElementById(`incHInicio_${idx}`);
+              if (hIni) hIni.value = limpiarHora(matchHoras[2].trim());
+              const hFin = document.getElementById(`incHFin_${idx}`);
+              if (hFin) hFin.value = limpiarHora(matchHoras[3].trim());
+            } else {
+              if (boxInc) boxInc.classList.add('hidden');
+              btnInc?.classList.remove('bg-amber-100', 'text-amber-800', 'border-amber-400');
+            }
+          } else {
             const selectMotivo = document.getElementById(`motivoAusencia_${idx}`);
             const motVal = ausenciasMap[nombre.toUpperCase()] || 'Ausencia';
             if (selectMotivo) selectMotivo.value = motVal;
@@ -2141,10 +2224,18 @@
         div.className = `flex items-center justify-between p-2 rounded-lg border text-xs ${
           asiste ? 'bg-white border-emerald-200 text-slate-800' : 'bg-red-50/70 border-red-200 text-slate-700'
         }`;
+        const tieneIncidenciaHoraria = asiste && tieneAusenciaRegistrada;
+        const textoBadge = tieneIncidenciaHoraria ? ausenciasMap[nombreUpper] : (asiste ? 'Asiste' : motivoAus);
+        const clasesBadge = tieneIncidenciaHoraria
+          ? 'bg-amber-100 text-amber-800 border border-amber-300 font-semibold'
+          : (asiste ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700');
+
         div.innerHTML = `
-          <span class="font-medium truncate ${asiste ? 'text-slate-800' : 'text-red-800'}">${nombre}</span>
-          <span class="px-2 py-0.5 rounded text-[11px] font-bold ${asiste ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
-            ${asiste ? 'Asiste' : motivoAus}
+          <div class="flex items-center space-x-1.5 min-w-0">
+            <span class="font-medium truncate ${asiste ? 'text-slate-800' : 'text-red-800'}">${nombre}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ml-1 ${clasesBadge}">
+            ${textoBadge}
           </span>
         `;
         contenedorLista.appendChild(div);
@@ -2311,10 +2402,14 @@
           }
         }
 
+        const obsPDF = tieneAusenciaRegistrada 
+          ? ausenciasMap[nombreUpper] 
+          : (asiste ? '' : 'Ausencia');
+
         return [
           nombre,
           asiste ? 'Si' : 'No',
-          asiste ? '' : (ausenciasMap[nombreUpper] || 'Ausencia')
+          obsPDF
         ];
       });
 
@@ -2615,6 +2710,15 @@
         const cb = document.querySelector(`.componente-check[value="${nombre}"]`);
         if (cb && cb.checked) {
           componentesSeleccionados.push(nombre);
+          // Comprobar si tiene franja horaria parcial
+          const boxInc = document.getElementById(`boxIncidenciaHoraria_${idx}`);
+          const hIni = document.getElementById(`incHInicio_${idx}`)?.value;
+          const hFin = document.getElementById(`incHFin_${idx}`)?.value;
+          const tipoInc = document.getElementById(`incTipo_${idx}`)?.value || 'Horas Cursos Formación';
+
+          if (boxInc && !boxInc.classList.contains('hidden') && hIni && hFin) {
+            ausenciasDetalle[nombre] = `${tipoInc} (${hIni} a ${hFin})`;
+          }
         } else {
           const motivoSelect = document.getElementById(`motivoAusencia_${idx}`);
           ausenciasDetalle[nombre] = motivoSelect ? motivoSelect.value : 'Ausencia';
