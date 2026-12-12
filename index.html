@@ -474,35 +474,41 @@
   <div id="modalDetalle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-auto overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
       
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <div class="flex items-center flex-wrap gap-2">
-            <span id="detBadgeTipo" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-huelva-100 text-huelva-800">Dedicación</span>
-            <span id="detBadgeRRHH" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">RRHH: No</span>
-            <span id="detBadgeSuspendido" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300">✕ Suspendido</span>
+      <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col gap-2.5">
+        <!-- 1. Título del Acto en la parte superior -->
+        <h3 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug break-words" id="detNombreActo">-</h3>
+
+        <!-- 2. Fila inferior: Insignias (Izquierda) e Iconos de acción (Derecha) -->
+        <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+          <!-- Insignias a la izquierda -->
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span id="detBadgeTipo" class="px-2.5 py-1 rounded-full text-xs font-bold bg-huelva-100 text-huelva-800 border border-huelva-200">Dedicación</span>
+            <span id="detBadgeRRHH" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Enviado: No</span>
+            <span id="detBadgeSuspendido" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300">✕ Suspendido</span>
           </div>
-          <h3 class="text-xl font-bold text-slate-900 mt-1" id="detNombreActo">-</h3>
-        </div>
-        <div class="flex items-center space-x-1.5 sm:space-x-2">
-          <button onclick="editarParteActual()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 hover:bg-amber-100 shadow-sm transition" title="Modificar parte">
-            <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-            <span class="hidden sm:inline">Modificar</span>
-          </button>
-          <button onclick="eliminarParteActual()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 border border-red-300 hover:bg-red-100 shadow-sm transition" title="Eliminar parte">
-            <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-            <span class="hidden sm:inline">Eliminar</span>
-          </button>
-          <button id="btnDetDescargarPDF" onclick="descargarPDFDirecto()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-sm transition">
-            <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            <span class="hidden sm:inline">PDF</span>
-          </button>
-          <button onclick="imprimirParteDirecto()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 shadow-sm transition">
-            <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-            <span class="hidden sm:inline">Imprimir</span>
-          </button>
-          <button onclick="cerrarDetalle()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
+
+          <!-- Línea de botones e iconos a la derecha -->
+          <div class="flex items-center space-x-1 sm:space-x-1.5 shrink-0 ml-auto">
+            <button onclick="editarParteActual()" class="inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 hover:bg-amber-100 shadow-xs transition" title="Modificar parte">
+              <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+              <span class="hidden sm:inline">Modificar</span>
+            </button>
+            <button onclick="eliminarParteActual()" class="inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 border border-red-300 hover:bg-red-100 shadow-xs transition" title="Eliminar parte">
+              <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              <span class="hidden sm:inline">Eliminar</span>
+            </button>
+            <button id="btnDetDescargarPDF" onclick="descargarPDFDirecto()" class="inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-huelva-700 hover:bg-huelva-800 shadow-xs transition" title="Descargar PDF">
+              <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span class="hidden sm:inline">PDF</span>
+            </button>
+            <button onclick="imprimirParteDirecto()" class="inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 shadow-xs transition" title="Imprimir parte">
+              <svg class="w-4 h-4 sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span class="hidden sm:inline">Imprimir</span>
+            </button>
+            <button onclick="cerrarDetalle()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition" title="Cerrar ventana">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2103,10 +2109,10 @@
 
       const esRRHH = (p.enviadoPersonal || 'No').trim().toLowerCase() === 'si';
       const badgeRRHH = document.getElementById('detBadgeRRHH');
-      badgeRRHH.textContent = `RRHH: ${esRRHH ? 'Sí' : 'No'}`;
+      badgeRRHH.textContent = `Enviado: ${esRRHH ? 'Sí' : 'No'}`;
       badgeRRHH.className = esRRHH 
-        ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
-        : "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300";
+        ? "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
+        : "px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300";
 
       const badgeSusp = document.getElementById('detBadgeSuspendido');
       const esSuspendidoDet = (p.suspendido || '').toLowerCase() === 'si' || (p.nombreActo || '').toUpperCase().includes('(SUSPENDIDO)');
