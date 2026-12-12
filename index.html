@@ -2323,13 +2323,29 @@
       const hIni = limpiarHora(p.horaInicio);
       const hFin = limpiarHora(p.horaFin);
 
-      // Cabecera institucional
+      // Logo de la Banda arriba a la izquierda
+      try {
+        const logoBanda = document.getElementById('logoBandaSidebar');
+        if (logoBanda && logoBanda.complete && logoBanda.naturalWidth > 0) {
+          const canvasBanda = document.createElement('canvas');
+          canvasBanda.width = logoBanda.naturalWidth;
+          canvasBanda.height = logoBanda.naturalHeight;
+          const ctxBanda = canvasBanda.getContext('2d');
+          ctxBanda.drawImage(logoBanda, 0, 0);
+          const bandaData = canvasBanda.toDataURL('image/png');
+          doc.addImage(bandaData, 'PNG', 14, 10, 16, 16);
+        }
+      } catch (err) {
+        console.warn("Logo banda no incrustado:", err);
+      }
+
+      // Cabecera institucional (alineada junto al logo de la banda)
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(16);
+      doc.setFontSize(15);
       doc.setTextColor(0, 0, 0);
-      doc.text('PARTE DE ASISTENCIA', 14, 18);
-      doc.setFontSize(12);
-      doc.text('Banda Municipal Huelva', 14, 25);
+      doc.text('PARTE DE ASISTENCIA', 33, 17);
+      doc.setFontSize(11);
+      doc.text('Banda Municipal Huelva', 33, 24);
 
       // Logo municipal
       try {
@@ -2410,9 +2426,14 @@
           }
         }
 
-        const obsPDF = tieneAusenciaRegistrada 
+        let obsPDF = tieneAusenciaRegistrada 
           ? ausenciasMap[nombreUpper] 
           : (asiste ? '' : 'Ausencia');
+
+        if (obsPDF) {
+          // Asegura la 'h' después de cada hora en la franja
+          obsPDF = obsPDF.replace(/\((\d{1,2}:\d{2})(?:h)?\s*a\s*(\d{1,2}:\d{2})(?:h)?\)/i, '($1h a $2h)');
+        }
 
         return [
           nombre,
@@ -2607,8 +2628,12 @@
 
       let filasHTML = '';
       PLANTILLA_COMPONENTES.forEach(nombre => {
-        const asiste = asistentes.includes(nombre.toUpperCase());
-        const obs = asiste ? '' : (ausenciasMap[nombre.toUpperCase()] || 'Ausencia');
+        const nombreUpper = nombre.toUpperCase();
+        const asiste = asistentes.includes(nombreUpper);
+        let obs = ausenciasMap[nombreUpper] || (asiste ? '' : 'Ausencia');
+        if (obs) {
+          obs = obs.replace(/\((\d{1,2}:\d{2})(?:h)?\s*a\s*(\d{1,2}:\d{2})(?:h)?\)/i, '($1h a $2h)');
+        }
         filasHTML += `
           <tr>
             <td style="border: 1px solid #000; padding: 2.5px 6px; font-weight: 700; font-size: 11px; color: ${asiste ? '#047857' : '#dc2626'};">${nombre}</td>
@@ -2651,9 +2676,12 @@
         </head>
         <body>
           <div class="header">
-            <div class="header-title">
-              <h1>PARTE DE ASISTENCIA</h1>
-              <h2>Banda Municipal Huelva</h2>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="./img/favicon-512x512.png" style="height: 46px; width: 46px; object-fit: contain; border-radius: 6px;">
+              <div class="header-title">
+                <h1>PARTE DE ASISTENCIA</h1>
+                <h2>Banda Municipal Huelva</h2>
+              </div>
             </div>
             <img src="./img/logo-huelva.png" style="height: 50px; max-width: 160px; object-fit: contain;">
           </div>
